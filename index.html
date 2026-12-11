@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kafiye Atölyesi</title>
+<meta name="claude:search" content="Rap şarkı sözlerindeki kafiyeleri renklerle ayırıp gösteren bir uygulama. Türkçe veya İngilizce sözleri yapıştırır ya da dosya olarak yüklersin; aynı sesle biten kelimeler aynı renge boyanır. Kendi rapini yazıp kafiye önerisi alabileceğin, hece sayacı, kafiye şeması, kelime haznesi, fikir kutusu ve birden çok taslak tutan bir yazma bölümü; freestyle için tarayıcıda çalan beat ve rastgele kelime modu; sözleri kaydetme ve mikrofonla sesle yazma ve şarkılar hakkında bilgi verip öneri sunan bir sohbet botu var. Rhymes highlighted, rhyme scheme analyzer, lyric writing helper.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111113);--card:light-dark(#f4f3f1,#1b1b1f);--line:light-dark(#e2e0dc,#2c2c32);--ink:light-dark(#141414,#f1f0ee);--mute:light-dark(#5d5b57,#a3a19c);--acc:#e5173f;--acc2:light-dark(#b80f30,#ff4d6d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--acc);color:#fff}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px 24px;padding:22px 0 0}
+h1{font:400 clamp(34px,6vw,52px)/1.05 Anton,Impact,sans-serif;margin:0;letter-spacing:.5px}
+.sub{margin:4px 0 0;opacity:.92;font-size:15px}
+nav{display:flex;gap:4px;margin-top:16px;overflow-x:auto}
+nav a{flex:none;color:#fff;text-decoration:none;font-weight:600;padding:12px 18px;border-radius:12px 12px 0 0;opacity:.85}
+nav a:hover{opacity:1}
+nav a[aria-current]{background:var(--bg);color:var(--ink);opacity:1}
+main{padding:22px 0 60px}
+section[hidden]{display:none}
+.grid{display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,360px) minmax(0,1fr)}}
+.card{background:var(--card);border-radius:16px;padding:18px}
+h2{font:400 26px/1.1 Anton,Impact,sans-serif;margin:0 0 6px;letter-spacing:.3px}
+h3{font-size:15px;margin:16px 0 6px}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 5px}
+input[type=text],input[type=url],textarea,select{width:100%;font:16px/1.5 Inter,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px}
+textarea{resize:vertical;min-height:200px}
+input:focus,textarea:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:0;cursor:pointer;background:var(--ink);color:var(--bg)}
+button.acc{background:var(--acc);color:#fff}
+button.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+.msg{font-size:14px;margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--bg);border:1.5px solid var(--line)}
+.msg:empty{display:none}
+.opus{display:inline-block;font-size:12px;font-weight:700;background:var(--acc);color:#fff;border-radius:6px;padding:2px 7px;vertical-align:middle;margin-left:6px}
+.out{background:var(--card);border-radius:16px;padding:20px 22px}
+.outhead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;align-items:baseline}
+.stats{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute)}
+.stats b{color:var(--ink);font-size:20px;margin-right:4px}
+.lyr{font-size:clamp(17px,2.1vw,20px);line-height:2.05;margin-top:14px;font-weight:500}
+.lyr .ln{min-height:1.2em}
+.lyr .hdr{color:var(--mute);font-size:14px;font-weight:700}
+.r{background:var(--c);color:#111;border-radius:6px;padding:1px 4px;margin:0 -1px;cursor:pointer;transition:opacity .15s}
+.dim{opacity:.18}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px;padding-top:14px;border-top:1.5px solid var(--line)}
+.chip{display:inline-flex;gap:6px;align-items:center;min-height:34px;padding:0 10px;border-radius:17px;font:600 13px Inter,sans-serif;background:var(--c);color:#111;border:0}
+.chip.off{opacity:.3}
+.sum{margin-top:12px;font-size:15px;white-space:pre-wrap}
+.sum:empty{display:none}
+.ai{white-space:pre-wrap;font-size:15.5px;line-height:1.6;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:14px;margin-top:12px;min-height:60px}
+.ai:empty::before{content:"Yardımcının cevabı burada görünecek.";color:var(--mute)}
+.pre{font-size:17px;line-height:2;font-weight:500;margin-top:10px;background:var(--bg);border-radius:12px;padding:12px 14px;border:1.5px solid var(--line);max-height:420px;overflow:auto}
+.chat{display:flex;flex-direction:column;gap:12px;min-height:320px;max-height:60vh;overflow:auto;padding:4px 2px}
+.b{max-width:88%;padding:11px 14px;border-radius:14px;white-space:pre-wrap;font-size:15.5px}
+.b.u{align-self:flex-end;background:var(--acc);color:#fff;border-bottom-right-radius:4px}
+.b.a{align-self:flex-start;background:var(--bg);border:1.5px solid var(--line);border-bottom-left-radius:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chips button{min-height:38px;font-size:14px}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;margin-top:10px;font-weight:500}
+.chk input{width:20px;height:20px}
+.split{display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.split{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.pill{font-size:13px;color:var(--mute)}
+.tabsm{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-top:10px}
+.tabsm button{flex:none;min-height:36px;font-size:14px;padding:0 12px}
+.tabsm button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.words{display:flex;flex-direction:column;gap:10px;margin-top:12px;max-height:380px;overflow:auto;padding-right:4px}
+.wg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.wg .k{font-size:12px;font-weight:700;color:var(--mute);width:44px;flex:none}
+.wb{min-height:34px;padding:0 10px;border-radius:8px;font:600 14px Inter,sans-serif;background:var(--c,var(--bg));color:#111;border:0}
+.wb.plain{background:var(--bg);color:var(--ink);border:1.5px solid var(--line)}
+.match{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.match:empty{display:none}
+.idea{display:grid;gap:8px;margin-top:12px;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:14px}
+.idea div{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px;font-size:15px}
+.idea b{color:var(--acc2)}
+.big{margin-top:22px}
+.lyr .ln{display:flex;gap:12px;align-items:baseline}
+.ln .tx{flex:1 1 auto}
+.ln .meta{flex:none;font:700 12px Inter,sans-serif;color:var(--mute);min-width:3.6em;text-align:right;white-space:nowrap}
+.ln .meta i{font-style:normal;color:var(--acc2);margin-right:6px}
+.warn{font-size:14px;margin-top:8px;color:var(--mute)}
+.warn:empty{display:none}
+.dsel{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.dsel select{flex:1 1 160px;width:auto}
+.stage{display:grid;place-items:center;text-align:center;background:var(--ink);color:var(--bg);border-radius:16px;min-height:300px;padding:24px;gap:14px}
+.fw{font:400 clamp(44px,10vw,96px)/1 Anton,Impact,sans-serif;letter-spacing:.5px;overflow-wrap:anywhere}
+.hints{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.hints span{background:var(--acc);color:#fff;border-radius:8px;padding:4px 10px;font-weight:600}
+.dots{display:flex;gap:10px;justify-content:center}
+.dots b{width:18px;height:18px;border-radius:50%;background:color-mix(in srgb,var(--bg) 25%,transparent)}
+.dots b.on{background:var(--acc)}
+.dots b.one{outline:2px solid var(--bg)}
+input[type=range]{width:100%;accent-color:var(--acc);height:44px}
+.bpm{font:400 40px/1 Anton,Impact,sans-serif}
+.slist{display:grid;gap:10px;margin-top:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}
+.sitem{background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.sitem h4{margin:0;font-size:16px}
+.sitem .when{font-size:12px;color:var(--mute)}
+.sitem p{margin:0;font-size:14px;white-space:pre-wrap;color:var(--mute);max-height:4.6em;overflow:hidden}
+.sitem .row{margin-top:4px}
+.sitem .row button{min-height:38px;font-size:13px;padding:0 10px}
+.part{font-size:14px;color:var(--acc2);min-height:1.2em;margin-top:6px;font-style:italic}
+button.rec{background:var(--acc);color:#fff}
+audio{width:100%;margin-top:8px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>Kafiye Atölyesi</h1>
+        <p class="sub">Rap sözlerini yapıştır, kafiyeler renk renk ayrılsın. Yaz, geliştir, sor.</p>
+      </div>
+    </div>
+    <nav id="tabs">
+      <a href="#analiz" data-t="analiz">Kafiye analizi</a>
+      <a href="#yaz" data-t="yaz">Kendi rapini yaz</a>
+      <a href="#beat" data-t="beat">Beat ve freestyle</a>
+      <a href="#bot" data-t="bot">Şarkı botu</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section id="analiz">
+  <div class="grid">
+    <div class="card">
+      <h2>Sözler</h2>
+      <label for="link">Şarkı linki (YouTube, Spotify…)</label>
+      <input type="url" id="link" placeholder="https://youtu.be/...">
+      <label for="title">Şarkı adı ve sanatçı (isteğe bağlı)</label>
+      <input type="text" id="title" placeholder="Örn. Ceza – Holocaust">
+      <div class="msg" id="linkmsg"></div>
+      <label for="lyrics">Şarkı sözleri</label>
+      <textarea id="lyrics" rows="10" placeholder="Sözleri buraya yapıştır…"></textarea>
+      <div class="row">
+        <label class="ghost" style="margin:0"><input type="file" id="file" accept=".txt,.lrc,.srt,text/plain" style="font-size:14px"></label>
+      </div>
+      <label for="lang">Dil</label>
+      <select id="lang"><option value="auto">Otomatik algıla</option><option value="tr">Türkçe</option><option value="en">İngilizce</option></select>
+      <div class="row">
+        <button id="quick">Hızlı renklendir</button>
+        <button id="deep" class="acc">Opus ile derin analiz</button>
+      </div>
+      <p class="note">Hızlı renklendirme anında çalışır ama yaklaşıktır. Derin analiz iç kafiyeleri ve çok heceli kafiyeleri de bulur.</p>
+    </div>
+
+    <div class="out">
+      <div class="outhead">
+        <h2 id="outtitle">Kafiye haritası</h2>
+        <div class="stats" id="stats"></div>
+      </div>
+      <p class="note" id="mode"></p>
+      <div class="msg" id="anmsg"></div>
+      <div class="sum" id="sum"></div>
+      <div class="lyr" id="out"></div>
+      <div class="legend" id="legend"></div>
+    </div>
+  </div>
+</section>
+
+<section id="yaz" hidden>
+  <div class="split">
+    <div class="card">
+      <h2>Taslağın</h2>
+      <div class="dsel">
+        <select id="dlist" aria-label="Taslaklar"></select>
+        <button class="ghost" id="dnew">Yeni</button>
+        <button class="ghost" id="dren">Adlandır</button>
+        <button class="ghost" id="ddel">Sil</button>
+      </div>
+      <input type="text" id="dname" placeholder="Taslağın adı" hidden style="margin-bottom:10px">
+      <textarea id="draft" rows="12" placeholder="Kendi sözlerini yaz. Yazdıkça aşağıda kafiyeler renklenir."></textarea>
+      <div class="row">
+        <button class="acc" id="dsave">Sözlerimi kaydet</button>
+        <button class="ghost" id="dicbtn">Sesle yaz</button>
+      </div>
+      <p class="note" id="dsmsg"></p>
+      <div class="part" id="dicpart"></div>
+      <p class="note" id="dicnote"></p>
+      <details style="margin-top:8px"><summary style="cursor:pointer;font-weight:600;font-size:14px;min-height:32px">Ses kaydı yükle</summary>
+        <input type="file" id="aud" accept="audio/*" style="margin-top:8px;font-size:14px">
+        <audio id="aplay" controls hidden></audio>
+        <p class="note">Ses dosyasını burada doğrudan yazıya çeviremiyorum. Kaydı burada dinleyip "Sesle yaz" ile kendin söyleyerek yazdırabilirsin. Kaydı hoparlörden çalıp mikrofona dinletmeyi de deneyebilirsin, ama müzikli kayıtlarda sonuç bozuk çıkar.</p>
+      </details>
+      <p class="note">Taslakların bu tarayıcıda otomatik kaydedilir. Sağdaki harfler kafiye şemasını (A, B…), sayılar hece sayısını gösterir.</p>
+      <h3>Canlı kafiye görünümü</h3>
+      <div class="pre lyr" id="drafthl" style="margin-top:6px"></div>
+      <div class="warn" id="dwarn"></div>
+      <div class="row"><button class="ghost" id="dcopy">Taslağı kopyala</button><button class="ghost" id="dtoan">Analiz sekmesinde aç</button></div>
+    </div>
+    <div class="card">
+      <h2>Yazma yardımcısı <span class="opus">Opus</span></h2>
+      <label for="word">Kafiye aranacak kelime</label>
+      <div class="row" style="margin-top:0">
+        <input type="text" id="word" placeholder="Örn. sokak" style="flex:1 1 160px">
+        <button id="wfind" class="acc">Kafiye bul</button>
+        <button id="wsyn" class="ghost">Eş anlamlı ve argo</button>
+      </div>
+      <div class="match" id="wmatch"></div>
+      <h3>Taslak için</h3>
+      <div class="chips">
+        <button class="ghost" data-act="devam">Devam ettir (2–4 satır)</button>
+        <button class="ghost" data-act="duzenle">Kafiyeleri güçlendir</button>
+        <button class="ghost" data-act="yorum">Yorum yap ve puanla</button>
+        <button class="ghost" data-act="akis">Hece ve akış kontrolü</button>
+      </div>
+      <label for="ask">Ya da kendi isteğini yaz</label>
+      <div class="row" style="margin-top:0">
+        <input type="text" id="ask" placeholder="Örn. 3. satırı daha sert yap" style="flex:1 1 200px">
+        <button id="asksend">Gönder</button>
+      </div>
+      <div class="ai" id="wout"></div>
+      <div class="row">
+        <button class="ghost" id="wcopy">Kopyala</button>
+        <button class="ghost" id="wadd">Taslağa ekle</button>
+        <button class="ghost" id="wsave">Kaydet</button>
+        <button class="ghost" id="wstop" hidden>Durdur</button>
+      </div>
+      <p class="note" id="wnote"></p>
+    </div>
+  </div>
+
+  <div class="split big">
+    <div class="card">
+      <h2>Sözlük haznesi</h2>
+      <p class="note" style="margin-top:0">Konuya göre kelimeler, aynı sesle bitenler aynı renkte. Bir kelimeye dokun, taslakta imlecin olduğu yere eklensin.</p>
+      <div class="tabsm" id="themes"></div>
+      <div class="row">
+        <input type="text" id="bsearch" placeholder="Hazne içinde ara…" style="flex:1 1 160px">
+        <label class="chk" style="margin:0"><input type="checkbox" id="bgroup" checked> Sese göre grupla</label>
+      </div>
+      <div class="words" id="bank"></div>
+      <h3>Hazneyi büyüt</h3>
+      <div class="row" style="margin-top:0">
+        <input type="text" id="bnew" placeholder="Kendi kelimen ya da ifaden" style="flex:1 1 160px">
+        <button class="ghost" id="badd">Haznene ekle</button>
+      </div>
+      <div class="row">
+        <input type="text" id="btheme" placeholder="Yeni konu, ör. deniz, hapis, okul" style="flex:1 1 160px">
+        <button class="acc" id="bgen">Opus ile kelime üret <span class="opus" style="background:#fff;color:var(--acc)">Opus</span></button>
+      </div>
+      <p class="note" id="bmsg"></p>
+    </div>
+    <div class="card">
+      <h2>Fikir kutusu</h2>
+      <p class="note" style="margin-top:0">Ne yazacağını bulamadığında: rastgele bir görev çek ya da Opus'tan şarkı fikri al.</p>
+      <div class="row">
+        <button id="irand">Rastgele fikir çek</button>
+        <button class="ghost" id="iuse">Bu fikri taslağa not al</button>
+      </div>
+      <div class="idea" id="idea"></div>
+      <h3>Opus'tan şarkı fikirleri <span class="opus">Opus</span></h3>
+      <div class="row" style="margin-top:0">
+        <input type="text" id="itheme" placeholder="Konu ya da his (boş bırakabilirsin)" style="flex:1 1 180px">
+        <button class="acc" id="igen">3 fikir ver</button>
+      </div>
+      <div class="ai" id="iout"></div>
+      <div class="row">
+        <button class="ghost" id="icopy">Kopyala</button>
+        <button class="ghost" id="isave">Kaydet</button>
+      </div>
+      <p class="note" id="inote"></p>
+    </div>
+  </div>
+
+  <div class="card big">
+    <h2>Kayıtlı sözlerim</h2>
+    <p class="note" style="margin-top:0" id="smsg">Yükleniyor…</p>
+    <input type="text" id="ssearch" placeholder="Kayıtlarda ara…" style="margin-top:6px">
+    <div class="slist" id="slist"></div>
+  </div>
+</section>
+
+<section id="beat" hidden>
+  <div class="grid">
+    <div class="card">
+      <h2>Beat</h2>
+      <p class="note" style="margin-top:0">Tarayıcıda çalan basit bir davul döngüsü. Yazarken ya da freestyle yaparken tempoyu tut.</p>
+      <label for="bpm">Tempo: <span class="bpm" id="bpmv">90</span> BPM</label>
+      <input type="range" id="bpm" min="60" max="170" value="90">
+      <label for="style">Ritim</label>
+      <select id="style"><option value="boombap">Boom bap</option><option value="trap">Trap</option><option value="drill">Drill</option><option value="click">Sadece metronom</option></select>
+      <div class="row"><button class="acc" id="play">Başlat</button><button class="ghost" id="tap">Tempoyu tıklayarak bul</button></div>
+      <h3>Freestyle antrenmanı</h3>
+      <label class="chk"><input type="checkbox" id="fson" checked> Beat çalarken kelime göster</label>
+      <label for="fsint">Kelime değişsin</label>
+      <select id="fsint"><option value="1">her ölçüde</option><option value="2" selected>2 ölçüde bir</option><option value="4">4 ölçüde bir</option></select>
+      <label for="fsth">Kelimeler hangi konudan</label>
+      <select id="fsth"></select>
+      <p class="note">Kelimeler sözlük haznesinden gelir. Altında aynı sesle biten ipuçları çıkar.</p>
+    </div>
+    <div class="stage" id="stage">
+      <div class="dots" id="dots"><b class="one"></b><b></b><b></b><b></b></div>
+      <div class="fw" id="fword">Başlat'a bas</div>
+      <div class="hints" id="fhints"></div>
+      <div class="pill" id="fbar" style="color:inherit;opacity:.7"></div>
+    </div>
+  </div>
+</section>
+
+<section id="bot" hidden>
+  <div class="card">
+    <h2>Şarkı botu <span class="opus">Opus</span></h2>
+    <p class="note" style="margin-top:0">Şarkı, sanatçı ya da albüm sor: bilgi, arka plan, kullanılan teknikler ve benzer şarkı önerileri.</p>
+    <div class="chat" id="chat"></div>
+    <div class="chips">
+      <button class="ghost" data-q="info">Bu şarkı hakkında bilgi ver</button>
+      <button class="ghost" data-q="similar">Benzer şarkılar öner</button>
+      <button class="ghost" data-q="lyrics">Analizdeki sözleri yorumla</button>
+      <button class="ghost" data-q="learn">Bu tarzda yazmak için ipucu</button>
+    </div>
+    <label class="chk"><input type="checkbox" id="ctx" checked> Analiz sekmesindeki şarkı adı, link ve sözleri bota göster</label>
+    <div class="row">
+      <input type="text" id="q" placeholder="Örn. Eminem'in Rap God şarkısını anlat" style="flex:1 1 220px">
+      <button class="acc" id="qsend">Sor</button>
+      <button class="ghost" id="qclear">Temizle</button>
+    </div>
+    <p class="note" id="bnote"></p>
+  </div>
+</section>
+
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const COLS=['#ffd23f','#5ee6a8','#7cc6ff','#ff8fb1','#c3a6ff','#ffa552','#9be15d','#5fe0e6','#ff7b7b','#f2ec5c','#aab4ff','#ffb3e6','#7de3c3','#e6c08f','#b8f07a','#ffc6a0'];
+const col=i=>COLS[i%COLS.length];
+const OPUS={model:'claude-opus-5-5',modelTier:'complex'};
+
+const SAMPLE=`[Örnek sözler — biz yazdık]
+Sokak lambası yanar gece yarısı,
+kalemim kâğıtta bırakır yarasını.
+Kafam karışık ama kafiyem net,
+her satırda yeni bir zafer, yeni bir set.
+Mahallede büyüdüm, gözüm hep yukarıda,
+hayallerim duvarda, sesim hâlâ sokakta.
+Bu beat ağır ama omzumda değil yük,
+düşsem de kalkarım, sözüm hâlâ büyük.`;
+
+/* ---------- tabs ---------- */
+const TABS=['analiz','yaz','beat','bot'];
+function route(){const h=location.hash.slice(1);const t=TABS.includes(h)?h:'analiz';TABS.forEach(x=>{$('#'+x).hidden=x!==t});$$('#tabs a').forEach(a=>a.dataset.t===t?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
+addEventListener('hashchange',route);route();
+
+/* ---------- parsing ---------- */
+const WRE=/[\p{L}\p{M}’']+/gu;
+function parse(text){
+  const lines=text.replace(/\r/g,'').replace(/^\s*\[\d+:\d+(?:[.:]\d+)?\]/gm,'').split('\n');
+  const toks=[];
+  const parts=lines.map((ln,li)=>{
+    if(/^\s*\[.*\]\s*$/.test(ln)||/^\s*\(.*\)\s*$/.test(ln))return[{t:ln,hdr:1}];
+    const p=[];let last=0,wi=0;
+    for(const m of ln.matchAll(WRE)){
+      if(m.index>last)p.push({t:ln.slice(last,m.index)});
+      const id=li+'.'+wi++;toks.push({id,line:li,w:m[0],n:toks.length});
+      p.push({t:m[0],id});last=m.index+m[0].length;
+    }
+    if(last<ln.length)p.push({t:ln.slice(last)});
+    return p;
+  });
+  return{lines,parts,toks};
+}
+function detect(text){
+  const t=text.toLocaleLowerCase('tr');
+  const tr=(t.match(/[ğüşıöç]/g)||[]).length+(t.match(/(^|\s)(ve|bir|bu|ben|sen|için|gibi|değil|ama|benim|hiç)(?=\s|$)/g)||[]).length*3;
+  const en=(t.match(/(^|\s)(the|and|you|i|i'm|my|it's|that|with|don't|me|your|what)(?=\s|$)/g)||[]).length*3;
+  return en>tr?'en':'tr';
+}
+const STOP_TR=new Set('ve ile bir bu şu o da de ki mi mı mu mü ne ben sen biz siz için gibi çok en hep her ama ya ki ile'.split(' '));
+const STOP_EN=new Set('the a an and or of to in on at is it i me my you we he she they but for with as be was are this that so do not no oh yeah uh'.split(' '));
+function trKey(w){
+  const s=w.toLocaleLowerCase('tr').replace(/[’']/g,'').replace(/â/g,'a').replace(/î/g,'i').replace(/û/g,'u').replace(/[^a-zçğıöşü]/g,'');
+  if(s.length<2)return null;
+  const v=[];for(let i=0;i<s.length;i++)if('aeıioöuü'.includes(s[i]))v.push(i);
+  if(!v.length)return null;
+  const L=v[v.length-1],coda=s.slice(L+1).replace(/(.)\1/g,'$1');
+  if(v.length===1)return s[L]+(coda?'-'+coda:'');
+  return s[v[v.length-2]]+'-'+s[L];
+}
+function enKey(w){
+  let s=w.toLowerCase().replace(/[’']/g,'').replace(/[^a-z]/g,'');
+  if(s.length<2)return null;
+  s=s.replace(/in$/,'ing').replace(/igh/g,'I');
+  s=s.replace(/([aeiou])([bcdfgklmnprstvz])e$/,(m,v,c)=>({a:'A',e:'E',i:'I',o:'O',u:'U'})[v]+c);
+  s=s.replace(/([^aeiouAEIOU])e$/,'$1');
+  s=s.replace(/([^aeiouAEIOU])y$/,(m,c)=>c+(/[aeiouAEIOU]/.test(s.slice(0,-2))?'E':'I'));
+  s=s.replace(/ee|ea|ie/g,'E').replace(/ai|ay|ei|ey/g,'A').replace(/oo|ew|ue/g,'U').replace(/oa|ow|ou/g,'O').replace(/oi|oy/g,'Y').replace(/au|aw/g,'o').replace(/y/g,'i');
+  s=s.replace(/ck/g,'k').replace(/([a-z])\1/g,'$1');
+  const m=s.match(/[aeiouAEIOUY][^aeiouAEIOUY]*$/);
+  if(!m)return null;
+  return m[0][0]+(m[0].length>1?'-'+m[0].slice(1):'');
+}
+function localGroups(P,lang){
+  const kf=lang==='en'?enKey:trKey,stop=lang==='en'?STOP_EN:STOP_TR,loc=lang==='en'?'en':'tr';
+  const by=new Map();
+  for(const t of P.toks){const lw=t.w.toLocaleLowerCase(loc);if(stop.has(lw)||lw.length<2)continue;const k=kf(t.w);if(!k)continue;if(!by.has(k))by.set(k,[]);by.get(k).push(t)}
+  const out=[];
+  for(const[k,arr]of by){
+    const keep=arr.filter(t=>arr.some(u=>u!==t&&Math.abs(u.line-t.line)<=2));
+    if(keep.length<2||new Set(keep.map(t=>t.w.toLocaleLowerCase(loc))).size<2)continue;
+    out.push({ses:k,tokens:keep.map(t=>t.id),first:keep[0].n});
+  }
+  return out.sort((a,b)=>a.first-b.first);
+}
+
+/* ---------- render ---------- */
+function sylCount(w,lang){
+  if(lang==='en'){let s=w.toLowerCase().replace(/[^a-z]/g,'');if(!s)return 0;s=s.replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/,'').replace(/^y/,'');const m=s.match(/[aeiouy]{1,2}/g);return Math.max(1,m?m.length:0)}
+  return(w.toLocaleLowerCase('tr').match(/[aeıioöuüâîû]/g)||[]).length;
+}
+function lineMeta(P,lang){
+  const kf=lang==='en'?enKey:trKey,keys=[],cnt=new Map();
+  P.parts.forEach((p,li)=>{const ws=P.toks.filter(t=>t.line===li);const last=ws[ws.length-1];const k=last?kf(last.w):null;keys[li]=k;if(k)cnt.set(k,(cnt.get(k)||0)+1)});
+  const letters=new Map();let n=0;
+  return P.parts.map((p,li)=>{
+    const ws=P.toks.filter(t=>t.line===li);if(!ws.length)return null;
+    const k=keys[li];let L='·';
+    if(k&&cnt.get(k)>1){if(!letters.has(k))letters.set(k,String.fromCharCode(65+(n++%26)));L=letters.get(k)}
+    return{L,syl:ws.reduce((a,t)=>a+sylCount(t.w,lang),0)};
+  });
+}
+function paint(target,P,groups,lang){
+  const map=new Map();groups.forEach((g,gi)=>g.tokens.forEach(id=>map.set(id,gi)));
+  const meta=lang?lineMeta(P,lang):[];
+  target.innerHTML=P.parts.map((p,li)=>'<div class="ln"><span class="tx">'+(p.length&&p.some(x=>x.t.trim())?p.map(x=>{
+    if(x.hdr)return'<span class="hdr">'+esc(x.t)+'</span>';
+    if(x.id==null)return esc(x.t);
+    const gi=map.get(x.id);
+    return gi==null?esc(x.t):'<span class="r" data-g="'+gi+'" style="--c:'+col(gi)+'">'+esc(x.t)+'</span>';
+  }).join(''):'&nbsp;')+'</span>'+(meta[li]?'<span class="meta" title="Kafiye şeması harfi ve hece sayısı"><i>'+meta[li].L+'</i>'+meta[li].syl+'</span>':'')+'</div>').join('');
+}
+let focus=null;
+function setFocus(g){
+  focus=focus===g?null:g;
+  $$('#out .r').forEach(s=>s.classList.toggle('dim',focus!=null&&s.dataset.g!==String(focus)));
+  $$('#legend .chip').forEach(c=>c.classList.toggle('off',focus!=null&&c.dataset.g!==String(focus)));
+}
+function showAnalysis(P,groups,mode,lang){
+  focus=null;
+  paint($('#out'),P,groups,lang);
+  $('#legend').innerHTML=groups.map((g,gi)=>'<button class="chip" data-g="'+gi+'" style="--c:'+col(gi)+'" title="'+esc(g.aciklama||'')+'">'+esc(g.ses||'?')+' · '+g.tokens.length+'</button>').join('')||'<span class="note">Kafiye grubu bulunamadı.</span>';
+  const words=P.toks.length,rh=groups.reduce((s,g)=>s+g.tokens.length,0);
+  const perLine=new Map();groups.forEach(g=>g.tokens.forEach(id=>{const l=+id.split('.')[0];perLine.set(l,(perLine.get(l)||0)+1)}));
+  let best=null;for(const[l,c]of perLine)if(!best||c>best[1])best=[l,c];
+  $('#stats').innerHTML='<span><b>'+groups.length+'</b>kafiye grubu</span><span><b>%'+(words?Math.round(rh/words*100):0)+'</b>kafiyeli kelime</span>'+(best?'<span><b>'+best[1]+'</b>en yoğun satırda</span>':'');
+  $('#mode').textContent=mode;
+}
+
+/* ---------- analiz tab ---------- */
+const lyr=$('#lyrics'),linkEl=$('#link'),titleEl=$('#title');
+lyr.value=store.get('kf_lyrics',SAMPLE);linkEl.value=store.get('kf_link','');titleEl.value=store.get('kf_title','');
+lyr.addEventListener('input',()=>store.set('kf_lyrics',lyr.value));
+titleEl.addEventListener('input',()=>store.set('kf_title',titleEl.value));
+function linkInfo(){
+  const u=linkEl.value.trim();store.set('kf_link',u);
+  const m=$('#linkmsg');
+  if(!u){m.textContent='';return}
+  let kind='Link';
+  if(/youtu\.?be/.test(u))kind='YouTube videosu';else if(/spotify\.com/.test(u))kind='Spotify şarkısı';else if(/soundcloud\.com/.test(u))kind='SoundCloud parçası';
+  if(!/^https:\/\//.test(u)){m.textContent='Link https:// ile başlamalı.';return}
+  m.innerHTML='';
+  const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';a.textContent=kind+' bağlandı, aç';
+  m.append(a,document.createElement('br'),document.createTextNode('Uygulama sözleri linkten kendisi çekemiyor. Sözleri aşağıya yapıştır; şarkı adını da yazarsan bot şarkı hakkında bilgi verir.'));
+}
+linkEl.addEventListener('input',linkInfo);linkInfo();
+$('#file').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{let t=String(r.result);if(/\.srt$/i.test(f.name))t=t.replace(/^\d+\s*$/gm,'').replace(/^\d\d:\d\d:\d\d,\d+ --> .*$/gm,'').replace(/\n{3,}/g,'\n\n');lyr.value=t.trim();store.set('kf_lyrics',lyr.value);if(!titleEl.value)titleEl.value=f.name.replace(/\.[^.]+$/,'');quick()};
+  r.readAsText(f);
+});
+const getLang=text=>{const v=$('#lang').value;return v==='auto'?detect(text):v};
+function quick(){
+  const text=lyr.value;$('#anmsg').textContent='';$('#sum').textContent='';
+  const P=parse(text),lang=getLang(text);
+  $('#outtitle').textContent=titleEl.value.trim()||'Kafiye haritası';
+  showAnalysis(P,localGroups(P,lang),'Hızlı renklendirme · '+(lang==='en'?'İngilizce':'Türkçe')+' · aynı renk = aynı ünlü sesleri. Bir renge dokun, o grubu öne çıkar.',lang);
+}
+$('#quick').addEventListener('click',quick);
+$('#out').addEventListener('click',e=>{const s=e.target.closest('.r');if(s)setFocus(+s.dataset.g)});
+$('#legend').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c)setFocus(+c.dataset.g)});
+
+/* ---------- Claude ---------- */
+let sample=null;
+const aiBtns=()=>[$('#deep'),$('#wfind'),$('#wsyn'),$('#bgen'),$('#igen'),$('#asksend'),$('#qsend'),...$$('[data-act]'),...$$('[data-q]')];
+aiBtns().forEach(b=>b.disabled=true);
+(async()=>{
+  try{sample=await window.claude?.use?.('sample')}catch(e){sample=null}
+  if(sample){aiBtns().forEach(b=>b.disabled=false)}
+  else{const t='Opus yardımcıları bu görünümde açılamadı. Hızlı renklendirme yine çalışır.';$('#anmsg').textContent=t;$('#wnote').textContent=t;$('#bnote').textContent=t}
+})();
+function errText(e){
+  if(e&&e.code==='not_granted')return'Yapay zeka izni verilmedi. İzin verirsen tekrar dene.';
+  if(e&&e.code==='rate_limited')return'Şu an çok istek gitti, biraz bekleyip tekrar dene.';
+  return'Bir hata oldu: '+((e&&e.message)||'bilinmeyen hata');
+}
+function pickJSON(t){const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw new Error('Cevap okunamadı');return JSON.parse(t.slice(a,b+1))}
+
+/* Opus 1: kafiye analizcisi */
+let busy=false;
+$('#deep').addEventListener('click',async()=>{
+  if(!sample||busy)return;
+  const text=lyr.value.trim();if(!text){$('#anmsg').textContent='Önce sözleri yapıştır.';return}
+  const P=parse(text);
+  if(P.toks.length>1800){$('#anmsg').textContent='Sözler çok uzun. En fazla yaklaşık 1800 kelimelik bölümü analiz edebilirim; bir kısmını seç.';return}
+  const ids=new Set(P.toks.map(t=>t.id));
+  const listing=P.lines.map((ln,li)=>{const ws=P.toks.filter(t=>t.line===li);return ws.length?li+': '+ws.map(t=>t.id.split('.')[1]+'='+t.w).join(' '):null}).filter(Boolean).join('\n');
+  const lang=getLang(text);
+  const prompt=`Sen bir rap kafiye analizcisisin. "Rhymes highlighted" videolarındaki gibi (aynı sesle kafiyeleşen kelimeler aynı renk) bir analiz yapacaksın.
+Sözlerin dili: ${lang==='en'?'İngilizce':'Türkçe'}.${titleEl.value.trim()?' Şarkı: '+titleEl.value.trim()+'.':''}
+Aşağıda her satır "satırNo: kelimeNo=kelime" biçiminde. Bir kelimenin kimliği "satırNo.kelimeNo" (ör. "3.1").
+Kafiye gruplarını bul: satır sonu kafiyeleri, iç kafiyeler, çok heceli kafiyeler (çok kelimeli olabilir, her kelimeyi ayrı kimlikle ver), asonans (ünlü uyumu) ve yarım kafiyeler. Sese göre grupla, yazılışa göre değil. Kafiye taşımayan kelimeleri dahil etme. Her grupta en az 2 kelime olsun.
+SADECE şu JSON'u döndür, başka hiçbir şey yazma:
+{"groups":[{"ses":"kısa ses etiketi, ör. a-ı veya -ayt","aciklama":"Türkçe kısa açıklama","tokens":["0.3","1.5"]}],"ozet":"Türkçe 2-4 cümle: kafiye şeması, kullanılan teknikler, en güçlü bölüm"}
+Grupları ilk geçtikleri sıraya göre diz.
+
+${listing}`;
+  busy=true;$('#deep').disabled=true;$('#anmsg').textContent='Opus sözleri inceliyor…';
+  try{
+    const r=await sample(prompt,{...OPUS,onText:({text})=>{$('#anmsg').textContent='Opus sözleri inceliyor… ('+text.length+' karakter geldi)'}});
+    const j=pickJSON(r.text);
+    const groups=(j.groups||[]).map(g=>({ses:String(g.ses||''),aciklama:String(g.aciklama||''),tokens:[...new Set((g.tokens||[]).map(String))].filter(id=>ids.has(id))})).filter(g=>g.tokens.length>=2);
+    $('#outtitle').textContent=titleEl.value.trim()||'Kafiye haritası';
+    showAnalysis(P,groups,'Opus derin analizi · iç ve çok heceli kafiyeler dahil. Bir renge dokun, o grubu öne çıkar.',lang);
+    $('#sum').textContent=String(j.ozet||'');
+    $('#anmsg').textContent=r.truncated?'Cevap uzun olduğu için kesildi, bazı gruplar eksik olabilir.':'';
+  }catch(e){$('#anmsg').textContent=errText(e)}
+  finally{busy=false;$('#deep').disabled=false}
+});
+
+/* ---------- yaz tab ---------- */
+const draft=$('#draft');
+let drafts=[];try{drafts=JSON.parse(store.get('kf_drafts','[]'))||[]}catch(e){drafts=[]}
+if(!Array.isArray(drafts)||!drafts.length)drafts=[{id:Date.now(),name:'Taslak 1',text:store.get('kf_draft','')}];
+let cur=drafts.find(d=>String(d.id)===store.get('kf_cur',''))||drafts[0];
+draft.value=cur.text||'';
+function saveDraft(){cur.text=draft.value;store.set('kf_drafts',JSON.stringify(drafts));store.set('kf_cur',String(cur.id))}
+function drawDList(){$('#dlist').innerHTML=drafts.map(d=>'<option value="'+d.id+'"'+(d===cur?' selected':'')+'>'+esc(d.name)+'</option>').join('')}
+drawDList();
+$('#dlist').addEventListener('change',e=>{saveDraft();cur=drafts.find(d=>String(d.id)===e.target.value)||drafts[0];draft.value=cur.text||'';saveDraft();drawDraft()});
+$('#dnew').addEventListener('click',()=>{saveDraft();cur={id:Date.now(),name:'Taslak '+(drafts.length+1),text:''};drafts.push(cur);saveDraft();drawDList();draft.value='';drawDraft();draft.focus()});
+$('#dren').addEventListener('click',()=>{const n=$('#dname');n.hidden=!n.hidden;if(!n.hidden){n.value=cur.name;n.focus();n.select()}});
+$('#dname').addEventListener('keydown',e=>{if(e.key==='Enter'){$('#dname').blur()}});
+$('#dname').addEventListener('blur',()=>{const v=$('#dname').value.trim();if(v){cur.name=v;saveDraft();drawDList()}$('#dname').hidden=true});
+let delArm=0;
+$('#ddel').addEventListener('click',()=>{
+  if(Date.now()-delArm>3000){delArm=Date.now();$('#ddel').textContent='Emin misin? Tekrar bas';setTimeout(()=>{$('#ddel').textContent='Sil'},3000);return}
+  delArm=0;$('#ddel').textContent='Sil';
+  drafts=drafts.filter(d=>d!==cur);if(!drafts.length)drafts=[{id:Date.now(),name:'Taslak 1',text:''}];
+  cur=drafts[0];draft.value=cur.text||'';saveDraft();drawDList();drawDraft();
+});
+$('#dcopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(draft.value);$('#dwarn').textContent='Taslak kopyalandı.'}catch(e){$('#dwarn').textContent='Kopyalanamadı; metni seçip kopyalayabilirsin.'}});
+$('#dtoan').addEventListener('click',()=>{lyr.value=draft.value;store.set('kf_lyrics',lyr.value);titleEl.value=cur.name;store.set('kf_title',cur.name);location.hash='analiz';quick()});
+let dt;
+function drawDraft(){
+  const t=draft.value,P=parse(t),lang=detect(t);
+  paint($('#drafthl'),P,localGroups(P,lang),lang);
+  if(!t.trim()){$('#drafthl').innerHTML='<span class="note">Yazmaya başla…</span>';$('#dwarn').textContent='';return}
+  const stop=lang==='en'?STOP_EN:STOP_TR,c=new Map();
+  P.toks.forEach(x=>{const w=x.w.toLocaleLowerCase(lang==='en'?'en':'tr');if(w.length>3&&!stop.has(w))c.set(w,(c.get(w)||0)+1)});
+  const rep=[...c].filter(([,n])=>n>=3).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const lines=P.toks.length?new Set(P.toks.map(x=>x.line)).size:0;
+  $('#dwarn').textContent=lines+' satır, '+P.toks.length+' kelime.'+(rep.length?' Sık tekrar: '+rep.map(([w,n])=>w+' ('+n+')').join(', ')+'. Hazneden yerine başka kelime seçebilirsin.':'');
+}
+draft.addEventListener('input',()=>{saveDraft();clearTimeout(dt);dt=setTimeout(drawDraft,250)});
+drawDraft();
+
+const BASE=`Sen bir rap yazma koçusun (Yazma Yardımcısı). Kullanıcı Türkçe konuşuyor, İngilizcesi zayıf: açıklamaları Türkçe yap. Rap sözlerini kullanıcının taslağının dilinde yaz (Türkçe ya da İngilizce). Kafiyeye, hece sayısına ve akışa (flow) dikkat et. Var olan şarkılardan söz kopyalama, özgün yaz. Markdown başlık ve kalın yazı kullanma; düz metin yaz, liste için "-" kullan. Kısa ve net ol.`;
+const ACTS={
+  devam:'Taslağı aynı kafiye şeması ve akışla 2-4 satır devam ettir. Önce sadece yeni satırları yaz, sonra boş satır bırakıp tek cümleyle hangi kafiyeyi sürdürdüğünü açıkla.',
+  duzenle:'Taslağın kafiyelerini güçlendir: zayıf kafiyeleri çok heceli veya iç kafiyelerle değiştir, anlamı ve kullanıcının üslubunu koru. Önce düzenlenmiş tam metni yaz, sonra "Değişenler:" başlıklı kısa bir "-" listesiyle neyi neden değiştirdiğini anlat.',
+  yorum:'Taslağı değerlendir: kafiye şeması (AABB gibi), iç kafiyeler, en güçlü ve en zayıf satır, 3 somut geliştirme önerisi. Sonda 10 üzerinden kafiye, akış ve anlam puanı ver.',
+  akis:'Her satırın hece sayısını yaz (satır: hece), akışı bozan satırları göster ve her biri için hece sayısını dengeleyen bir alternatif öner.'
+};
+let wctl=null,wlast='';
+async function write(task,needDraft=true){
+  if(!sample)return;
+  const d=draft.value.trim();
+  if(needDraft&&!d){$('#wout').textContent='Önce taslağa birkaç satır yaz.';return}
+  wctl?.abort();wctl=new AbortController();
+  $('#wout').textContent='';$('#wstop').hidden=false;$('#wnote').textContent='Opus yazıyor…';
+  try{
+    const r=await sample(BASE+'\n\nGÖREV: '+task+(d?'\n\nTASLAK:\n'+d:''),{...OPUS,cache:false,signal:wctl.signal,onText:({text})=>{$('#wout').textContent=text}});
+    $('#wout').textContent=r.text;wlast=r.text;$('#wnote').textContent=r.truncated?'Cevap kesildi; daha kısa bir istek dene.':'';
+  }catch(e){$('#wnote').textContent=e&&e.name==='AbortError'?'Durduruldu.':errText(e)}
+  finally{$('#wstop').hidden=true}
+}
+$$('[data-act]').forEach(b=>b.addEventListener('click',()=>write(ACTS[b.dataset.act])));
+$('#wfind').addEventListener('click',()=>{const w=$('#word').value.trim();if(!w){$('#word').focus();return}write(`"${w}" kelimesine kafiyeler bul. Kelimenin dilinde ver. Gruplar: tam kafiye, çok heceli kafiye (2-3 kelimelik ifadeler dahil), yarım kafiye/asonans. Her grupta 6-10 öneri. Sonda bu kafiyelerden birini kullanan örnek bir rap satırı yaz.${draft.value.trim()?' Taslağın konusuna uyan önerileri başa koy.':''}`,false)});
+$('#word').addEventListener('keydown',e=>{if(e.key==='Enter')$('#wfind').click()});
+$('#asksend').addEventListener('click',()=>{const q=$('#ask').value.trim();if(!q){$('#ask').focus();return}write('Kullanıcının isteği: '+q,false)});
+$('#ask').addEventListener('keydown',e=>{if(e.key==='Enter')$('#asksend').click()});
+$('#wstop').addEventListener('click',()=>wctl?.abort());
+$('#wcopy').addEventListener('click',async()=>{const t=$('#wout').textContent;if(!t)return;try{await navigator.clipboard.writeText(t);$('#wnote').textContent='Kopyalandı.'}catch(e){$('#wnote').textContent='Kopyalanamadı; metni seçip kopyalayabilirsin.'}});
+$('#wadd').addEventListener('click',()=>{const t=$('#wout').textContent.trim();if(!t)return;const first=t.split(/\n\s*\n/)[0];draft.value=(draft.value.replace(/\s+$/,'')+'\n'+first).trim();saveDraft();drawDraft();$('#wnote').textContent='Cevabın ilk bölümü taslağa eklendi.'});
+
+/* ---------- sözlük haznesi ---------- */
+const BASE_BANK={
+ 'Sokak':'sokak,köşe,mahalle,asfalt,duvar,beton,gölge,siren,kaldırım,yokuş,merdiven,kapüşon,sprey,grafiti,kalabalık,ara sokak,kırık cam,sokak lambası,yer altı,otoban,çıkmaz,park,bank,kepenk,çatı'.split(','),
+ 'Para':'para,banka,kasa,borç,faiz,cüzdan,kira,maaş,vergi,zengin,fakir,bozuk para,altın,fatura,kredi,yatırım,hesap,sıfır,kâr,zarar,kasa dolu,cep boş,ekmek parası,taksit,senet'.split(','),
+ 'Aşk':'kalp,yara,gözyaşı,hasret,sevda,ayrılık,gülüş,mektup,yalnızlık,özlem,sitem,vefa,kırgın,dönüş,yemin,son mesaj,ince sızı,bakış,sarılmak,veda,eski fotoğraf,unutmak,yarım kalan,ilk görüş'.split(','),
+ 'Mücadele':'mücadele,kader,ter,yol,yük,zafer,düşüş,kalkış,umut,inat,sabır,emek,savaş,hedef,ilk adım,yükseliş,dip,zirve,bedel,fırtına,sınav,direniş,yara bere,son nefes,tırmanış'.split(','),
+ 'Gece ve şehir':'gece,ay,yıldız,metro,gökdelen,trafik,korna,uykusuz,sabaha karşı,karanlık,ışık,rüzgâr,yağmur,sis,köprü,liman,saat,duman,şehir,çatı katı,son otobüs,vitrin,neon,boş cadde'.split(','),
+ 'Rap ve sahne':'beat,flow,mikrofon,kafiye,sahne,kalem,defter,sayfa,punchline,nakarat,bas,davul,ritim,stüdyo,kayıt,alkış,şampiyon,taht,rakip,düello,freestyle,verse,tempo,hook,kulaklık'.split(','),
+ 'Duygu':'öfke,korku,huzur,gurur,pişmanlık,utanç,sevinç,hüzün,kıskançlık,nefret,sadakat,güven,ihanet,cesaret,sessizlik,çığlık,iç ses,yorgunluk,merak,özgüven'.split(','),
+ 'English':'street,beat,grind,shine,night,light,fight,mind,time,crime,rhyme,flow,show,grow,gold,cold,soul,goal,pain,rain,gain,game,fame,name,real,deal,feel,hustle,crown,town'.split(',')
+};
+let custom={};try{custom=JSON.parse(store.get('kf_bank','{}'))||{}}catch(e){custom={}}
+const saveCustom=()=>store.set('kf_bank',JSON.stringify(custom));
+function bank(){const b={};for(const[k,v]of Object.entries(BASE_BANK))b[k]=[...v];for(const[k,v]of Object.entries(custom)){b[k]=[...new Set([...(b[k]||[]),...v])]}return b}
+let theme='Hepsi';
+const isEn=(w,t)=>t==='English'||(/^[a-z' ]+$/i.test(w)&&BASE_BANK.English.includes(w.toLowerCase()));
+const keyOf=(w,t)=>{const last=w.trim().split(/\s+/).pop();return isEn(w,t)?(enKey(last)&&'en:'+enKey(last)):trKey(last)};
+function wordBtn(w,c){const b=document.createElement('button');b.className='wb'+(c?'':' plain');if(c)b.style.setProperty('--c',c);b.dataset.w=w;b.textContent=w;return b}
+function drawThemes(){
+  const ks=['Hepsi',...Object.keys(bank())];
+  $('#themes').innerHTML=ks.map(k=>'<button class="ghost" aria-pressed="'+(k===theme)+'" data-th="'+esc(k)+'">'+esc(k)+'</button>').join('');
+}
+function drawBank(){
+  const b=bank(),q=$('#bsearch').value.trim().toLocaleLowerCase('tr');
+  let items=[];for(const[k,v]of Object.entries(b))if(theme==='Hepsi'||theme===k)v.forEach(w=>items.push([w,k]));
+  const seen=new Set();items=items.filter(([w])=>{const l=w.toLocaleLowerCase('tr');if(seen.has(l))return false;seen.add(l);return!q||l.includes(q)});
+  const box=$('#bank');box.innerHTML='';
+  if(!items.length){box.innerHTML='<span class="note">Bu konuda kelime yok.</span>';return}
+  if(!$('#bgroup').checked){const g=document.createElement('div');g.className='wg';items.forEach(([w])=>g.append(wordBtn(w)));box.append(g);return}
+  const by=new Map();items.forEach(([w,t])=>{const k=keyOf(w,t)||'–';if(!by.has(k))by.set(k,[]);by.get(k).push(w)});
+  const gs=[...by].sort((a,b)=>b[1].length-a[1].length);
+  const singles=[];let ci=0;
+  gs.forEach(([k,ws])=>{
+    if(ws.length<2){singles.push(...ws);return}
+    const g=document.createElement('div');g.className='wg';const lab=document.createElement('span');lab.className='k';lab.textContent=k.replace('en:','');g.append(lab);
+    const c=col(ci++);ws.forEach(w=>g.append(wordBtn(w,c)));box.append(g);
+  });
+  if(singles.length){const g=document.createElement('div');g.className='wg';const lab=document.createElement('span');lab.className='k';lab.textContent='tek';g.append(lab);singles.forEach(w=>g.append(wordBtn(w)));box.append(g)}
+}
+function insertWord(w){
+  const s=draft.selectionStart??draft.value.length,e=draft.selectionEnd??s;
+  const before=draft.value.slice(0,s),pre=before&&!/\s$/.test(before)?' ':'';
+  draft.setRangeText(pre+w+' ',s,e,'end');saveDraft();drawDraft();
+  $('#bmsg').textContent='"'+w+'" taslağa eklendi.';
+}
+$('#themes').addEventListener('click',e=>{const b=e.target.closest('[data-th]');if(!b)return;theme=b.dataset.th;drawThemes();drawBank()});
+$('#bsearch').addEventListener('input',drawBank);
+$('#bgroup').addEventListener('change',drawBank);
+$('#bank').addEventListener('click',e=>{const b=e.target.closest('.wb');if(b)insertWord(b.dataset.w)});
+$('#wmatch').addEventListener('click',e=>{const b=e.target.closest('.wb');if(b)insertWord(b.dataset.w)});
+$('#badd').addEventListener('click',()=>{const w=$('#bnew').value.trim();if(!w)return;(custom['Benim kelimelerim']??=[]).push(w);custom['Benim kelimelerim']=[...new Set(custom['Benim kelimelerim'])];saveCustom();$('#bnew').value='';drawThemes();drawBank();$('#bmsg').textContent='"'+w+'" haznene eklendi.'});
+$('#bnew').addEventListener('keydown',e=>{if(e.key==='Enter')$('#badd').click()});
+function drawMatch(){
+  const w=$('#word').value.trim(),box=$('#wmatch');box.innerHTML='';if(!w)return;
+  const kt=trKey(w.split(/\s+/).pop()),ke=enKey(w.split(/\s+/).pop());
+  const b=bank(),hits=new Set();
+  for(const[t,v]of Object.entries(b))v.forEach(x=>{if(x.toLocaleLowerCase('tr')===w.toLocaleLowerCase('tr'))return;const k=keyOf(x,t);if(k&&(k===kt||k==='en:'+ke))hits.add(x)});
+  const P=parse(draft.value);P.toks.forEach(t=>{if(t.w.length>2&&t.w.toLocaleLowerCase('tr')!==w.toLocaleLowerCase('tr')&&trKey(t.w)===kt)hits.add(t.w)});
+  if(!hits.size){box.innerHTML='<span class="note">Haznede bu sese uyan kelime yok; "Kafiye bul" ile Opus\'a sor.</span>';return}
+  const lab=document.createElement('span');lab.className='note';lab.style.margin='0';lab.textContent='Hazneden ve taslağından:';box.append(lab);
+  [...hits].slice(0,24).forEach(x=>box.append(wordBtn(x,COLS[0])));
+}
+$('#word').addEventListener('input',drawMatch);
+drawThemes();drawBank();
+
+$('#bgen').addEventListener('click',async()=>{
+  if(!sample)return;const t=$('#btheme').value.trim();if(!t){$('#btheme').focus();return}
+  $('#bgen').disabled=true;$('#bmsg').textContent='Opus "'+t+'" için kelime topluyor…';
+  try{
+    const en=/english|ingilizce/i.test(t);
+    const r=await sample(`Bir rap yazarı için "${t}" konusunda bir kelime haznesi hazırla. ${en?'Kelimeler İngilizce olsun.':'Kelimeler Türkçe olsun (rapte yaygın birkaç İngilizce kelime olabilir).'} 30 öğe ver: tek kelimeler ve 2-3 kelimelik güçlü ifadeler karışık olsun; kafiye kurmayı kolaylaştırmak için aynı sesle biten kelimelerden gruplar içersin. Küfür yok. Var olan şarkı sözlerinden alıntı yapma.
+SADECE şu JSON'u döndür: {"words":["...","..."]}`,{...OPUS});
+    const j=pickJSON(r.text);const ws=(j.words||[]).map(x=>String(x).trim()).filter(x=>x&&x.length<40);
+    if(!ws.length)throw new Error('Kelime gelmedi');
+    const name=t.charAt(0).toLocaleUpperCase('tr')+t.slice(1);
+    custom[name]=[...new Set([...(custom[name]||[]),...ws])];saveCustom();theme=name;drawThemes();drawBank();
+    $('#bmsg').textContent=ws.length+' kelime "'+name+'" konusuna eklendi.';$('#btheme').value='';
+  }catch(e){$('#bmsg').textContent=errText(e)}
+  finally{$('#bgen').disabled=false}
+});
+$('#wsyn').addEventListener('click',()=>{const w=$('#word').value.trim();if(!w){$('#word').focus();return}write(`"${w}" için eş anlamlı ve yakın anlamlı kelimeler, ayrıca sokak dili ve argo karşılıklar ver (küfür yok). Her biri için kısa anlam yaz. Sonda bu kelimelerden ikisini kafiyeli kullanan özgün bir rap satırı yaz.`,false)});
+
+/* ---------- fikir kutusu ---------- */
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const IDEA={
+ 'Konu':['mahallede büyümek','ilk sahne gecesi','borç ve gurur','eski bir dosta mektup','büyük şehirde kaybolmak','sınav haftası','ailene teşekkür','sırtından vuran arkadaş','sabaha kadar stüdyo','10 yıl sonraki kendine mesaj','memleketten şehre göç','telefonun hiç çalmadığı gün','sıfırdan zirveye','kaybedilen bir maç','annenin mutfağı','son otobüsü kaçırmak','okulun son günü','rakibe cevap','bir fotoğrafın hikâyesi','yağmurlu bir pazartesi'],
+ 'Ton':['öfkeli','hüzünlü','gururlu','alaycı','umutlu','yorgun ama inatçı','nostaljik','meydan okuyan','sakin ve derin','eğlenceli'],
+ 'Teknik':['her satırda en az bir iç kafiye kullan','AABB: satırlar çift çift kafiyeli','ABAB: çapraz kafiye','4 satırlık çok heceli kafiye zinciri (aynı 2-3 ünlü)','bir kelimeyi iki anlamda kullan (cinas)','her satırı aynı kelimeyle başlat','hikâyeyi sondan başa anlat','4 satırlık akılda kalan bir nakarat yaz','her satırda bir sayı geçsin','bütün satır sonları aynı sesle bitsin'],
+ 'Kısıt':['"ben" kelimesini kullanma','her satır en fazla 12 hece','8 satırı geçme','bir renk ve bir şehir adı geçsin','son satır ilk satırla kafiyeli olsun','hiç İngilizce kelime kullanma','bir soruyla bitir','bir nesnenin ağzından yaz'],
+ 'Tempo':['yavaş, 70–80 BPM','orta, 90 BPM boom bap','hızlı, 140 BPM trap','bir bölümü çift tempoda (double-time) yaz']
+};
+let curIdea=null;
+function randIdea(){
+  const all=Object.values(bank()).flat();
+  curIdea=Object.fromEntries(Object.entries(IDEA).map(([k,v])=>[k,pick(v)]));
+  curIdea['Kelimeler']=[pick(all),pick(all),pick(all)].join(', ');
+  $('#idea').innerHTML=Object.entries(curIdea).map(([k,v])=>'<div><b>'+esc(k)+'</b><span>'+esc(v)+'</span></div>').join('');
+}
+$('#irand').addEventListener('click',randIdea);randIdea();
+$('#iuse').addEventListener('click',()=>{if(!curIdea)return;draft.value=('['+'Fikir: '+curIdea['Konu']+' · '+curIdea['Ton']+' · '+curIdea['Teknik']+']\n'+draft.value).trim();saveDraft();drawDraft();$('#inote').textContent='Fikir taslağın en üstüne not olarak eklendi.'});
+$('#igen').addEventListener('click',async()=>{
+  if(!sample)return;const t=$('#itheme').value.trim();
+  $('#igen').disabled=true;$('#iout').textContent='';$('#inote').textContent='Opus düşünüyor…';
+  try{
+    const r=await sample(`Türkçe konuşan genç bir rapçiye 3 özgün şarkı fikri ver.${t?' Konu ya da his: '+t+'.':' Konuyu sen seç, birbirinden farklı olsunlar.'}${draft.value.trim()?' Taslağının havası: '+draft.value.trim().slice(0,600):''}
+Her fikir için şu başlıklarla yaz:
+Başlık:
+Konu: (2 cümle)
+Ton ve tempo:
+Nakarat fikri: (2 satır, tamamen özgün)
+İmgeler: (5 kelime)
+Kafiye sesleri: (ör. -ar, a-ı)
+İlk satır önerisi: (özgün)
+Var olan şarkılardan söz alıntılama. Markdown kullanma, düz metin yaz, fikirleri 1), 2), 3) diye numarala.`,{...OPUS,cache:false,onText:({text})=>{$('#iout').textContent=text}});
+    $('#iout').textContent=r.text;$('#inote').textContent='';
+  }catch(e){$('#inote').textContent=errText(e)}
+  finally{$('#igen').disabled=false}
+});
+$('#icopy').addEventListener('click',async()=>{const t=$('#iout').textContent;if(!t)return;try{await navigator.clipboard.writeText(t);$('#inote').textContent='Kopyalandı.'}catch(e){$('#inote').textContent='Kopyalanamadı; metni seçip kopyalayabilirsin.'}});
+
+/* ---------- kayıtlı sözler ---------- */
+let sdb=null,saved=[],sReady=false;
+const fmtDate=t=>{try{return new Date(t).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return''}};
+const localSaved=()=>{try{return JSON.parse(store.get('kf_saved','[]'))||[]}catch(e){return[]}};
+function drawSaved(){
+  const q=$('#ssearch').value.trim().toLocaleLowerCase('tr'),box=$('#slist');box.innerHTML='';
+  const items=saved.filter(x=>!q||(String(x.title)+' '+String(x.text)).toLocaleLowerCase('tr').includes(q));
+  if(!items.length){const p=document.createElement('p');p.className='note';p.textContent=saved.length?'Aramaya uyan kayıt yok.':'Henüz kayıt yok. Taslağını ya da yardımcının yazdıklarını "Kaydet" ile buraya ekleyebilirsin.';box.append(p);return}
+  items.forEach(x=>{
+    const d=document.createElement('div');d.className='sitem';
+    const h=document.createElement('h4');h.textContent=String(x.title||'Adsız');
+    const w=document.createElement('span');w.className='when';w.textContent=fmtDate(x.at)+(x.src?' · '+x.src:'');
+    const p=document.createElement('p');p.textContent=String(x.text||'');
+    const r=document.createElement('div');r.className='row';
+    [['Taslak olarak aç','open'],['Analiz et','an'],['Kopyala','copy'],['Sil','del']].forEach(([l,a])=>{const b=document.createElement('button');b.className='ghost';b.textContent=l;b.dataset.a=a;b.dataset.id=x.id;r.append(b)});
+    d.append(h,w,p,r);box.append(d);
+  });
+}
+async function saveLyric(title,text,src,note){
+  text=String(text||'').trim();if(!text){note.textContent='Kaydedilecek bir şey yok.';return}
+  const item={title:(title||'Adsız').slice(0,80),text:text.slice(0,60000),src,at:Date.now()};
+  if(sdb){
+    try{await sdb.add(item);note.textContent='"'+item.title+'" kaydedildi.';return}
+    catch(e){if(e&&e.code==='quota_exceeded'){note.textContent='Kayıt alanı doldu; birkaç eski kaydı silip tekrar dene.';return}}
+  }
+  const l=localSaved();item.id='l'+item.at;l.unshift(item);store.set('kf_saved',JSON.stringify(l));
+  if(!sdb){saved=l;drawSaved()}
+  note.textContent='"'+item.title+'" bu tarayıcıya kaydedildi.';
+}
+let sDelArm='';
+$('#slist').addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-a]');if(!b)return;
+  const x=saved.find(y=>String(y.id)===b.dataset.id);if(!x)return;
+  if(b.dataset.a==='open'){saveDraft();cur={id:Date.now(),name:String(x.title||'Kayıt').slice(0,60),text:String(x.text||'')};drafts.push(cur);draft.value=cur.text;saveDraft();drawDList();drawDraft();draft.scrollIntoView({behavior:'smooth',block:'center'})}
+  if(b.dataset.a==='an'){lyr.value=String(x.text||'');store.set('kf_lyrics',lyr.value);titleEl.value=String(x.title||'');store.set('kf_title',titleEl.value);location.hash='analiz';quick()}
+  if(b.dataset.a==='copy'){try{await navigator.clipboard.writeText(String(x.text||''));b.textContent='Kopyalandı'}catch(err){b.textContent='Kopyalanamadı'}}
+  if(b.dataset.a==='del'){
+    if(sDelArm!==b.dataset.id){sDelArm=b.dataset.id;b.textContent='Emin misin?';setTimeout(()=>{if(sDelArm===b.dataset.id){sDelArm='';b.textContent='Sil'}},3000);return}
+    sDelArm='';
+    if(sdb&&!String(x.id).startsWith('l')){try{await sdb.doc(String(x.id)).delete()}catch(err){$('#smsg').textContent='Silinemedi, tekrar dene.'}}
+    else{const l=localSaved().filter(y=>String(y.id)!==String(x.id));store.set('kf_saved',JSON.stringify(l));saved=saved.filter(y=>y!==x);drawSaved()}
+  }
+});
+$('#ssearch').addEventListener('input',drawSaved);
+$('#dsave').addEventListener('click',()=>{saveDraft();saveLyric(cur.name,draft.value,'taslak',$('#dsmsg'))});
+$('#wsave').addEventListener('click',()=>{const t=$('#wout').textContent;saveLyric('Yardımcıdan: '+(draft.value.trim().split('\n')[0]||$('#word').value||'öneri').slice(0,40),t,'yazma yardımcısı',$('#wnote'))});
+$('#isave').addEventListener('click',()=>saveLyric('Şarkı fikirleri'+($('#itheme').value.trim()?': '+$('#itheme').value.trim():''),$('#iout').textContent,'fikir kutusu',$('#inote')));
+saved=localSaved();drawSaved();$('#smsg').textContent='Kayıtların bu tarayıcıda tutuluyor.';
+(async()=>{
+  let db=null,u=null;
+  try{[db,u]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')])}catch(e){}
+  let id=null;try{id=u?await u.id():null}catch(e){}
+  if(!db||!id)return;
+  try{sdb=db.collection('data/users/'+id)}catch(e){sdb=null;return}
+  const local=localSaved();
+  const t=setTimeout(()=>{if(!sReady)$('#smsg').textContent='Kayıtlara şu an ulaşılamıyor; bu tarayıcıdakiler gösteriliyor.'},10000);
+  sdb.onSnapshot(snap=>{
+    sReady=true;clearTimeout(t);
+    const remote=snap.docs.map(d=>Object.assign({id:d.id},d.data()||{}));
+    saved=[...remote,...local].sort((a,b)=>(b.at||0)-(a.at||0));drawSaved();
+    $('#smsg').textContent='Kayıtların hesabına bağlı; başka cihazdan açınca da görünür. Sadece sen görebilirsin.';
+  },err=>{clearTimeout(t);sdb=null;saved=localSaved();drawSaved();$('#smsg').textContent='Kayıtların bu tarayıcıda tutuluyor.'});
+})();
+
+/* ---------- sesle yazma ---------- */
+let dict=null,dictOn=false;
+$('#dicbtn').disabled=true;
+(async()=>{
+  try{dict=await window.claude?.use?.('dictation')}catch(e){dict=null}
+  if(!dict){$('#dicbtn').hidden=true;$('#dicnote').textContent='Sesle yazma bu görünümde yok; Chrome tarayıcıda ya da Claude masaüstü uygulamasında açılır.';return}
+  $('#dicbtn').disabled=false;
+  dict.onPartial(({text})=>{$('#dicpart').textContent=text});
+  dict.onFinal(({text})=>{const t=String(text||'').trim();if(!t)return;draft.value=draft.value.replace(/\s+$/,'')+(draft.value.trim()?'\n':'')+t;saveDraft();drawDraft();$('#dicpart').textContent=''});
+  dict.onState(({state,reason})=>{dictOn=state==='listening';$('#dicbtn').textContent=dictOn?'Dinliyorum… durdur':'Sesle yaz';$('#dicbtn').classList.toggle('rec',dictOn);if(!dictOn)$('#dicpart').textContent=''});
+})();
+$('#dicbtn').addEventListener('click',()=>{
+  if(!dict)return;
+  if(dictOn){dict.stop().catch(()=>{});return}
+  dict.start().catch(e=>{$('#dicnote').textContent=e&&e.code==='not_granted'?'Mikrofon izni verilmedi; yazarak devam edebilirsin.':'Sesle yazma başlatılamadı, tekrar dene.';if(e&&e.code==='not_granted')$('#dicbtn').hidden=true});
+});
+$('#aud').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const a=$('#aplay');a.src=URL.createObjectURL(f);a.hidden=false});
+
+/* ---------- beat ve freestyle ---------- */
+const PAT={
+ boombap:{k:[0,7,10],s:[4,12],h:[0,2,4,6,8,10,12,14],swing:.12},
+ trap:{k:[0,6,10],s:[8],h:[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],roll:[14,15],swing:0},
+ drill:{k:[0,7,11],s:[6,14],h:[0,2,3,6,8,10,12,13],swing:0},
+ click:{c:[0,4,8,12],swing:0}
+};
+let ac=null,noise=null,timer=null,step=0,nextT=0,bar=0,playing=false;
+const bpmEl=$('#bpm');bpmEl.value=store.get('kf_bpm','90');$('#bpmv').textContent=bpmEl.value;
+bpmEl.addEventListener('input',()=>{$('#bpmv').textContent=bpmEl.value;store.set('kf_bpm',bpmEl.value)});
+function nbuf(){const b=ac.createBuffer(1,ac.sampleRate,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b}
+function env(g,t,a,dur){g.gain.setValueAtTime(a,t);g.gain.exponentialRampToValueAtTime(.001,t+dur)}
+function kick(t){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(40,t+.35);env(g,t,1,.4);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.45)}
+function hit(t,f,a,dur,type){const n=ac.createBufferSource();n.buffer=noise;const fl=ac.createBiquadFilter();fl.type=type||'highpass';fl.frequency.value=f;const g=ac.createGain();env(g,t,a,dur);n.connect(fl).connect(g).connect(ac.destination);n.start(t);n.stop(t+dur+.02)}
+function snare(t){hit(t,1200,.7,.18);const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=190;env(g,t,.5,.1);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.12)}
+function click(t,acc){const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=acc?1600:1000;env(g,t,.25,.05);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.06)}
+function schedule(st,t){
+  const p=PAT[$('#style').value]||PAT.boombap,s=st%16;
+  if(p.c){if(p.c.includes(s))click(t,s===0)}
+  else{
+    if(p.k.includes(s))kick(t);
+    if(p.s.includes(s))snare(t);
+    if(p.h.includes(s))hit(t,7000,s%4===0?.35:.2,.05);
+    if(p.roll&&p.roll.includes(s)&&bar%2===1){hit(t+60/bpmEl.value/8,7000,.15,.03)}
+  }
+  if(s%4===0){const beat=s/4,b=bar;setTimeout(()=>onBeat(beat,b),Math.max(0,(t-ac.currentTime)*1000))}
+}
+function tick(){
+  const p=PAT[$('#style').value]||PAT.boombap,six=60/bpmEl.value/4;
+  while(nextT<ac.currentTime+.12){
+    const sw=(step%2===1)?six*(p.swing||0):0;
+    schedule(step,nextT+sw);
+    nextT+=six;step++;if(step%16===0)bar++;
+  }
+}
+async function startBeat(){
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();await ac.resume()}catch(e){$('#fword').textContent='Ses çalınamadı';return}
+  noise=noise||nbuf();step=0;bar=0;nextT=ac.currentTime+.08;playing=true;
+  timer=setInterval(tick,25);tick();$('#play').textContent='Durdur';newWord();
+}
+function stopBeat(){playing=false;clearInterval(timer);timer=null;$('#play').textContent='Başlat';$$('#dots b').forEach(d=>d.classList.remove('on'))}
+$('#play').addEventListener('click',()=>playing?stopBeat():startBeat());
+let taps=[];
+$('#tap').addEventListener('click',()=>{const n=performance.now();taps=taps.filter(x=>n-x<2500);taps.push(n);if(taps.length>=3){const d=(taps[taps.length-1]-taps[0])/(taps.length-1);const b=Math.round(Math.min(170,Math.max(60,60000/d)));bpmEl.value=b;$('#bpmv').textContent=b;store.set('kf_bpm',String(b))}});
+function fsWords(){const b=bank(),th=$('#fsth').value;return th==='Hepsi'?Object.entries(b).flatMap(([t,v])=>v.map(w=>[w,t])):(b[th]||[]).map(w=>[w,th])}
+function newWord(){
+  if(!$('#fson').checked){$('#fword').textContent='♪';$('#fhints').innerHTML='';return}
+  const all=fsWords();if(!all.length)return;
+  const[w,t]=all[Math.floor(Math.random()*all.length)],k=keyOf(w,t);
+  $('#fword').textContent=w;
+  const h=all.filter(([x,tt])=>x!==w&&keyOf(x,tt)===k).sort(()=>Math.random()-.5).slice(0,4);
+  $('#fhints').innerHTML='';h.forEach(([x])=>{const sp=document.createElement('span');sp.textContent=x;$('#fhints').append(sp)});
+}
+function onBeat(beat,b){
+  if(!playing)return;
+  $$('#dots b').forEach((d,i)=>d.classList.toggle('on',i===beat));
+  $('#fbar').textContent='Ölçü '+(b+1);
+  const every=+$('#fsint').value;
+  if(beat===0&&b>0&&b%every===0)newWord();
+}
+function drawFsThemes(){const v=$('#fsth').value;$('#fsth').innerHTML=['Hepsi',...Object.keys(bank())].map(k=>'<option>'+esc(k)+'</option>').join('');if(v)$('#fsth').value=v}
+drawFsThemes();
+addEventListener('hashchange',()=>{if(location.hash==='#beat')drawFsThemes()});
+
+/* ---------- bot tab ---------- */
+const chat=$('#chat');let hist=[],bctl=null;
+const BOT=`Sen "Şarkı Botu"sun: rap ve hip-hop şarkıları hakkında Türkçe bilgi veren ve öneri sunan bir asistan. Kullanıcının İngilizcesi zayıf, her zaman Türkçe cevap ver; İngilizce terimleri parantez içinde açıkla.
+Bildiklerini anlat: sanatçı, albüm, çıkış yılı, konu ve anlam, arka plan, kafiye ve akış teknikleri. Emin olmadığın bilgiyi uydurma, "emin değilim" de. İnternete erişimin yok, linklerin içini göremezsin; link varsa ve şarkı adı yoksa şarkı adını sor.
+Şarkı sözlerinin tamamını ya da uzun kısımlarını yazma; en fazla tek kısa dize alıntıla. Kullanıcı sözleri kendisi verdiyse onları yorumlayabilirsin.
+Öneri istenirse 3-5 benzer şarkı veya sanatçı öner, her biri için tek cümle neden. Markdown başlık ve kalın yazı kullanma, düz metin yaz, liste için "-" kullan. Samimi ve kısa ol.`;
+function bubble(cls,t){const d=document.createElement('div');d.className='b '+cls;d.textContent=t;chat.append(d);chat.scrollTop=chat.scrollHeight;return d}
+function hello(){chat.innerHTML='';bubble('a','Selam! Bir şarkı ya da sanatçı sor; bilgi vereyim, benzerlerini önereyim. Analiz sekmesine şarkı adını yazdıysan onu da görürüm.')}
+hello();
+function context(){
+  if(!$('#ctx').checked)return'';
+  const t=titleEl.value.trim(),l=linkEl.value.trim(),s=lyr.value.trim();
+  let c='';if(t)c+='Şarkı adı: '+t+'\n';if(l)c+='Link: '+l+'\n';if(s&&s!==SAMPLE)c+='Kullanıcının yapıştırdığı sözler:\n'+s.slice(0,6000)+'\n';
+  return c?'\n\n[Analiz sekmesinden bağlam]\n'+c:'';
+}
+async function ask(q){
+  if(!sample||!q)return;
+  bctl?.abort();bctl=new AbortController();
+  bubble('u',q);const out=bubble('a','…');
+  hist.push({role:'user',content:q});
+  const msgs=hist.map((m,i)=>i===0?{role:'user',content:BOT+context()+'\n\nKullanıcı: '+m.content}:m);
+  if(hist.length>1){msgs[msgs.length-1]={role:'user',content:q+context()}}
+  $('#bnote').textContent='';
+  try{
+    const r=await sample(msgs,{...OPUS,cache:false,signal:bctl.signal,onText:({text})=>{out.textContent=text;chat.scrollTop=chat.scrollHeight}});
+    out.textContent=r.text;hist.push({role:'assistant',content:r.text});
+  }catch(e){hist.pop();out.textContent=e&&e.name==='AbortError'?'(durduruldu)':errText(e)}
+}
+const Q={info:()=>titleEl.value.trim()?'"'+titleEl.value.trim()+'" şarkısı hakkında bilgi ver.':'Analiz sekmesindeki şarkı hakkında bilgi ver.',similar:()=>'Bu şarkıya veya tarzına benzer şarkılar öner.',lyrics:()=>'Analiz sekmesindeki sözleri yorumla: anlamı, kafiye teknikleri ve öne çıkan satırlar.',learn:()=>'Bu tarzda kendi rapimi yazmak için 5 somut ipucu ver.'};
+$$('[data-q]').forEach(b=>b.addEventListener('click',()=>ask(Q[b.dataset.q]())));
+$('#qsend').addEventListener('click',()=>{const q=$('#q').value.trim();$('#q').value='';ask(q)});
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter')$('#qsend').click()});
+$('#qclear').addEventListener('click',()=>{bctl?.abort();hist=[];hello()});
+
+quick();
+}
+</script>
+</body>
+</html>
