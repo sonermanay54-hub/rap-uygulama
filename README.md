@@ -52,14 +52,14 @@ node test/rhyme.test.js
 
 ## Bölümler
 
-- **Kafiye analizi:** sözleri yapıştır ya da .txt/.lrc/.srt yükle. Kafiye motoru renklendirir, etikette tür ve ortalama puan görünür; sağda kafiye şeması harfi ve hece sayısı var. "Kafiye testi" ile iki kelimenin puanını ve nedenini görebilirsin. Türkçede yalnızca kafiyeyi taşıyan son heceler boyanır.
-- **Opus ile derin analiz (hece bazında):** Opus'a yalnızca JSON döndüren bir talimat gider. Önce yabancı kelimeleri, kısaltmaları ve sayıları rapçinin söylediği gibi okunuşa çevirir (extreme → eks-trim, flow → flov), sonra kafiyeyi taşıyan heceleri ayrı parça olarak işaretler. İç kafiyeler ve 2-3 heceli zincirler önceliklidir; ünlü iskeleti ve açık/kapalı hece düzeni uymalıdır; eşleşme en çok 4 satırlık alanda aranır; 75 puanın altı boyanmaz. Uygulama cevabı kodla denetler: parçalar birleşince satırı birebir vermeli (vermezse kafiyeli parçalar satırda yeniden bulunur), puan ve pencere kuralı tekrar uygulanır. JSON bozuk gelirse bir kez yeniden istenir, yine olmazsa yerel motorun sonucu gösterilir. Uzun sözler 36 satırlık bölümlerle incelenir.
-- **Kendi rapini yaz:** birden çok taslak, canlı kafiye görünümü, "Sözlükten bul" (85 bin Türkçe, 39 bin İngilizce kelimeden puanlı kafiye listesi), Opus yazma koçu, sese göre gruplanmış kelime haznesi, fikir kutusu, söz kaydetme, mikrofonla yazma.
+- **Kafiye analizi:** sözleri yapıştır ya da .txt/.lrc/.srt yükle. Kafiye motoru renklendirir, etikette tür ve ortalama puan görünür; sağda kafiye şeması harfi ve hece sayısı var. "Kafiye testi" ile iki kelimenin puanını ve nedenini görebilirsin. Türkçede yalnızca kafiyeyi taşıyan son heceler boyanır; rap'te yaygın yabancı kelimeler (flow, extreme, beat…) okunuş tablosuyla değerlendirilir (flow → flov). "Detaylı analiz" iç kafiyeleri, çok heceli aileleri, kafiye şemasını, kafiyesiz satır sonlarını ve her kelimenin okunuşunu (Türkçede hece ve A/K, İngilizcede ARPAbet) listeler.
+- **Kendi rapini yaz:** birden çok taslak, canlı kafiye görünümü, "Sözlükten bul" (85 bin Türkçe, 39 bin İngilizce kelimeden puanlı kafiye listesi), "Taslağı kontrol et" (hece dengesi, zayıf ve kafiyesiz satır sonları için öneri kelimeler, tekrarlar), "Sonraki satıra kafiye öner", sese göre gruplanmış kelime haznesi, fikir kutusu, söz kaydetme, mikrofonla yazma.
 - **Beat ve freestyle:** tarayıcıda çalan beat, rastgele kelime ve kafiyeli ipuçları.
-- **Şarkı botu:** şarkılar hakkında bilgi ve öneri veren Opus sohbeti.
+- **İpuçları:** sözlerine ya da taslağına bakıp kurallara göre iyi olanları ve geliştirilebilecekleri söyler; kafiye teknikleri ve alıştırmalar. Şarkı ve sanatçı bilgisi veritabanı yoktur.
 
 ## Notlar
 
+- Uygulama yapay zeka kullanmaz; her şey tarayıcıda kafiye motoruyla çalışır.
 - Uygulama gerçek şarkı sözü içermez; örnek satırlar özgündür.
 - Veri kaynakları ve lisansları `data/KAYNAKLAR.md` dosyasında.
 
@@ -71,4 +71,4 @@ Dosyalar düz HTML ve JavaScript. Sözlük dosyaları `fetch` ile yüklendiği i
 python3 -m http.server
 ```
 
-Opus yardımcıları, kayıt ve mikrofon özellikleri Claude içinde yayınlanmış hâliyle çalışır.
+Kayıt ve mikrofon özellikleri Claude içinde yayınlanmış hâliyle çalışır.

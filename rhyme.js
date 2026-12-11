@@ -7,6 +7,7 @@
  *  Rhyme.sig(word, lang)     -> hızlı gruplama imzası
  *  Rhyme.find(word, lang, n) -> kelime listesinden kafiyeli kelimeler
  *  Rhyme.syllables(word)     -> Türkçe heceler (A = açık, K = kapalı)
+ *  Rhyme.spoken(word)        -> Türkçe sözdeki yabancı kelimenin okunuşu (flow -> flov), yoksa null
  *
  * İngilizce kısmı harf benzerliğine bakmaz: CMU telaffuz sözlüğündeki
  * fonem (ARPAbet) ve vurgu (1, 2, 0) bilgisini kullanır. Sözlükte olmayan
@@ -32,7 +33,29 @@
     var grp = {};
     GROUPS.forEach(function (g, i) { g.split('').forEach(function (c) { grp[c] = i; }); });
 
+    // Türkçe sözlerde geçen yabancı kelimeler: rapçinin söylediği gibi okunuş (G2P tablosu)
+    var SAY = {
+      flow: 'flov', extreme: 'ekstrim', beat: 'bit', beats: 'bits', freestyle: 'fristayl', style: 'stayl', swag: 'sveg',
+      hype: 'hayp', crew: 'kru', mic: 'mayk', microphone: 'maykrofon', track: 'trek', punchline: 'pançlayn', verse: 'vörs',
+      hook: 'huk', game: 'geym', cash: 'keş', money: 'mani', street: 'strit', life: 'layf', wack: 'vek', cool: 'kul',
+      boss: 'bos', gang: 'geng', real: 'ril', fake: 'feyk', flex: 'fleks', vibe: 'vayb', baby: 'beybi', okay: 'okey',
+      nike: 'nayk', lacoste: 'lakost', detroit: 'ditroyt', show: 'şov', high: 'hay', fly: 'flay', sky: 'skay',
+      night: 'nayt', light: 'layt', fight: 'fayt', team: 'tim', dream: 'drim', queen: 'kuin', black: 'blek',
+      white: 'vayt', diss: 'dis', battle: 'betıl', underground: 'andırgraund', top: 'tap', hate: 'heyt', hater: 'heytır',
+      haters: 'heytırs', story: 'stori', crazy: 'kreyzi', lady: 'leydi', party: 'parti', city: 'siti', love: 'lav',
+      boy: 'boy', homie: 'homi', block: 'blok', trap: 'trep', drill: 'dril', sound: 'saund', round: 'raund',
+      ground: 'graund', young: 'yang', school: 'skul', deal: 'dil', feel: 'fil'
+    };
+    function spoken(w) {
+      var raw = String(w).replace(/[’`]/g, "'"), m = raw.match(/^([A-Za-z]+)'?(.*)$/);
+      if (!m) return null;
+      var base = m[1].toLowerCase(), suf = m[2] || '';
+      if (!Object.prototype.hasOwnProperty.call(SAY, base)) return null;
+      if (suf && !/^[a-zçğıöşüA-ZÇĞİÖŞÜ]+$/.test(suf)) return null;
+      return SAY[base] + suf.toLocaleLowerCase('tr');
+    }
     function norm(w) {
+      var sp = spoken(w); if (sp) w = sp;
       return String(w).toLocaleLowerCase('tr').replace(/[’'`]/g, '')
         .replace(/â/g, 'a').replace(/î/g, 'i').replace(/û/g, 'u')
         .replace(/[^a-zçğıöşü]/g, '');
@@ -172,7 +195,7 @@
     }
     function sylCount(word) { return syllables(word).length; }
 
-    return { norm: norm, syllables: syllables, score: score, sig: sig, label: label, sylCount: sylCount, depth: sylCount };
+    return { norm: norm, spoken: spoken, syllables: syllables, score: score, sig: sig, label: label, sylCount: sylCount, depth: sylCount };
   })();
 
   /* =====================================================================
@@ -631,7 +654,7 @@
     THRESHOLD: THRESHOLD, reset: reset, has: has, explain: explain,
     tr: TR, en: EN,
     score: score, group: group, sig: sig, label: label, sylCount: sylCount,
-    syllables: TR.syllables,
+    syllables: TR.syllables, spoken: TR.spoken,
     loadCMU: EN.load, loadList: loadList, find: findRhymes,
     lists: lists, STOP: STOP
   };
