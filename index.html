@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kafiye Atölyesi</title>
-<meta name="claude:search" content="Rap şarkı sözlerindeki kafiyeleri renklerle ayırıp gösteren bir uygulama. Türkçe veya İngilizce sözleri yapıştırır ya da dosya olarak yüklersin; aynı sesle biten kelimeler aynı renge boyanır. Kendi rapini yazıp kafiye önerisi alabileceğin, hece sayacı, kafiye şeması, kelime haznesi, fikir kutusu ve birden çok taslak tutan bir yazma bölümü; freestyle için tarayıcıda çalan beat ve rastgele kelime modu; sözleri kaydetme ve mikrofonla sesle yazma ve şarkılar hakkında bilgi verip öneri sunan bir sohbet botu var. Rhymes highlighted, rhyme scheme analyzer, lyric writing helper.">
+<meta name="claude:search" content="Rap şarkı sözlerindeki kafiyeleri renklerle ayırıp 0-100 arası puanlayan bir uygulama. Türkçe için heceleme, ünlü iskeleti ve açık/kapalı hece ritmine, İngilizce için CMU telaffuz sözlüğündeki ses ve vurguya bakar; tam kafiye, asonans, yarım kafiye ve çok heceli kafiyeyi ayırır. Türkçe veya İngilizce sözleri yapıştırır ya da dosya olarak yüklersin; aynı sesle biten kelimeler aynı renge boyanır. Kendi rapini yazıp kafiye önerisi alabileceğin, hece sayacı, kafiye şeması, kelime haznesi, fikir kutusu ve birden çok taslak tutan bir yazma bölümü; freestyle için tarayıcıda çalan beat ve rastgele kelime modu; sözleri kaydetme ve mikrofonla sesle yazma ve şarkılar hakkında bilgi verip öneri sunan bir sohbet botu var. Rhymes highlighted, rhyme scheme analyzer, lyric writing helper.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -74,7 +74,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .tabsm button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
 .words{display:flex;flex-direction:column;gap:10px;margin-top:12px;max-height:380px;overflow:auto;padding-right:4px}
 .wg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.wg .k{font-size:12px;font-weight:700;color:var(--mute);width:44px;flex:none}
+.wg .k{font-size:12px;font-weight:700;color:var(--mute);min-width:44px;flex:none}
 .wb{min-height:34px;padding:0 10px;border-radius:8px;font:600 14px Inter,sans-serif;background:var(--c,var(--bg));color:#111;border:0}
 .wb.plain{background:var(--bg);color:var(--ink);border:1.5px solid var(--line)}
 .match{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
@@ -111,6 +111,17 @@ input[type=range]{width:100%;accent-color:var(--acc);height:44px}
 .part{font-size:14px;color:var(--acc2);min-height:1.2em;margin-top:6px;font-style:italic}
 button.rec{background:var(--acc);color:#fff}
 audio{width:100%;margin-top:8px}
+.cres{margin-top:10px;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px}
+.cres:empty{display:none}
+.cres .sc{display:flex;align-items:baseline;gap:10px}
+.cres .sc b{font:400 38px/1 Anton,Impact,sans-serif}
+.cres .bar{height:8px;border-radius:4px;background:var(--line);margin:8px 0;overflow:hidden}
+.cres .bar i{display:block;height:100%;background:var(--mute)}
+.cres .bar i.ok{background:#1f9d55}
+.cres .ex{color:var(--mute);margin:4px 0 0;overflow-wrap:anywhere}
+.tlist{display:flex;flex-direction:column;gap:10px;margin-top:10px;max-height:340px;overflow:auto}
+.tlist:empty{display:none}
+.tlist .wb small{font-weight:500;opacity:.7;margin-left:4px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -151,10 +162,19 @@ audio{width:100%;margin-top:8px}
       <label for="lang">Dil</label>
       <select id="lang"><option value="auto">Otomatik algıla</option><option value="tr">Türkçe</option><option value="en">İngilizce</option></select>
       <div class="row">
-        <button id="quick">Hızlı renklendir</button>
+        <button id="quick">Renklendir</button>
         <button id="deep" class="acc">Opus ile derin analiz</button>
       </div>
-      <p class="note">Hızlı renklendirme anında çalışır ama yaklaşıktır. Derin analiz iç kafiyeleri ve çok heceli kafiyeleri de bulur.</p>
+      <p class="note">Renklendir, kafiye motoruyla anında çalışır: her eşleşmeye 0–100 puan verir, 70 altını göstermez. Derin analiz ise Opus'a ayrıca yorum yaptırır.</p>
+      <p class="note" id="dictmsg"></p>
+      <h3>Kafiye testi</h3>
+      <p class="note" style="margin-top:0">İki kelime ya da ifade yaz, motor puanını ve nedenini göstersin.</p>
+      <div class="row" style="margin-top:6px">
+        <input type="text" id="ca" placeholder="Örn. yarış" aria-label="Birinci kelime" style="flex:1 1 110px">
+        <input type="text" id="cb" placeholder="Örn. atış" aria-label="İkinci kelime" style="flex:1 1 110px">
+        <button id="cgo">Karşılaştır</button>
+      </div>
+      <div class="cres" id="cres" aria-live="polite"></div>
     </div>
 
     <div class="out">
@@ -167,6 +187,7 @@ audio{width:100%;margin-top:8px}
       <div class="sum" id="sum"></div>
       <div class="lyr" id="out"></div>
       <div class="legend" id="legend"></div>
+      <p class="note">Tam: son hecenin sesi aynı (yarış / atış, through / blue). Asonans ve yarım (slant): ünlüler aynı, ünsüzler yakın (elli / eski, coat / rope). Çok heceli: üç ve daha fazla ünlü ya da birden çok vurgulu hece eşleşiyor. Türkçede açık/kapalı hece ritmi uymazsa (ezgi / deli) eşleşme elenir.</p>
     </div>
   </div>
 </section>
@@ -206,10 +227,13 @@ audio{width:100%;margin-top:8px}
       <label for="word">Kafiye aranacak kelime</label>
       <div class="row" style="margin-top:0">
         <input type="text" id="word" placeholder="Örn. sokak" style="flex:1 1 160px">
-        <button id="wfind" class="acc">Kafiye bul</button>
+        <button id="wdict">Sözlükten bul</button>
+        <button id="wfind" class="acc">Opus'a sor</button>
         <button id="wsyn" class="ghost">Eş anlamlı ve argo</button>
       </div>
       <div class="match" id="wmatch"></div>
+      <div class="tlist" id="wdictout"></div>
+      <p class="note" id="wdictmsg"></p>
       <h3>Taslak için</h3>
       <div class="chips">
         <button class="ghost" data-act="devam">Devam ettir (2–4 satır)</button>
@@ -334,6 +358,7 @@ audio{width:100%;margin-top:8px}
 
 </main>
 
+<script src="rhyme.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -384,55 +409,32 @@ function detect(text){
 }
 const STOP_TR=new Set('ve ile bir bu şu o da de ki mi mı mu mü ne ben sen biz siz için gibi çok en hep her ama ya ki ile'.split(' '));
 const STOP_EN=new Set('the a an and or of to in on at is it i me my you we he she they but for with as be was are this that so do not no oh yeah uh'.split(' '));
-function trKey(w){
-  const s=w.toLocaleLowerCase('tr').replace(/[’']/g,'').replace(/â/g,'a').replace(/î/g,'i').replace(/û/g,'u').replace(/[^a-zçğıöşü]/g,'');
-  if(s.length<2)return null;
-  const v=[];for(let i=0;i<s.length;i++)if('aeıioöuü'.includes(s[i]))v.push(i);
-  if(!v.length)return null;
-  const L=v[v.length-1],coda=s.slice(L+1).replace(/(.)\1/g,'$1');
-  if(v.length===1)return s[L]+(coda?'-'+coda:'');
-  return s[v[v.length-2]]+'-'+s[L];
+const R=window.Rhyme;
+const TH=R.THRESHOLD;
+function localGroups(P,lang){return R.group(P.toks,lang)}
+const shortType=t=>String(t||'').replace(/ \((Perfect|Slant|Multisyllabic)\)/,'');
+// tek kelimenin dili: seçili dil, yoksa sözlüklere bak
+let dictReady=false;
+function wordLang(w){
+  if(/[çğıöşüâîû]/i.test(w))return'tr';
+  const last=w.trim().split(/\s+/).pop(),inTr=R.has(last,'tr'),inEn=R.has(last,'en');
+  if(inEn&&!inTr)return'en';if(inTr)return'tr';
+  return detect(w)==='en'||/^[a-z' ]+$/i.test(w)&&/(th|sh|ck|ee|oo|ea|ow|igh|w|x|q)/i.test(w)?'en':'tr';
 }
-function enKey(w){
-  let s=w.toLowerCase().replace(/[’']/g,'').replace(/[^a-z]/g,'');
-  if(s.length<2)return null;
-  s=s.replace(/in$/,'ing').replace(/igh/g,'I');
-  s=s.replace(/([aeiou])([bcdfgklmnprstvz])e$/,(m,v,c)=>({a:'A',e:'E',i:'I',o:'O',u:'U'})[v]+c);
-  s=s.replace(/([^aeiouAEIOU])e$/,'$1');
-  s=s.replace(/([^aeiouAEIOU])y$/,(m,c)=>c+(/[aeiouAEIOU]/.test(s.slice(0,-2))?'E':'I'));
-  s=s.replace(/ee|ea|ie/g,'E').replace(/ai|ay|ei|ey/g,'A').replace(/oo|ew|ue/g,'U').replace(/oa|ow|ou/g,'O').replace(/oi|oy/g,'Y').replace(/au|aw/g,'o').replace(/y/g,'i');
-  s=s.replace(/ck/g,'k').replace(/([a-z])\1/g,'$1');
-  const m=s.match(/[aeiouAEIOUY][^aeiouAEIOUY]*$/);
-  if(!m)return null;
-  return m[0][0]+(m[0].length>1?'-'+m[0].slice(1):'');
-}
-function localGroups(P,lang){
-  const kf=lang==='en'?enKey:trKey,stop=lang==='en'?STOP_EN:STOP_TR,loc=lang==='en'?'en':'tr';
-  const by=new Map();
-  for(const t of P.toks){const lw=t.w.toLocaleLowerCase(loc);if(stop.has(lw)||lw.length<2)continue;const k=kf(t.w);if(!k)continue;if(!by.has(k))by.set(k,[]);by.get(k).push(t)}
-  const out=[];
-  for(const[k,arr]of by){
-    const keep=arr.filter(t=>arr.some(u=>u!==t&&Math.abs(u.line-t.line)<=2));
-    if(keep.length<2||new Set(keep.map(t=>t.w.toLocaleLowerCase(loc))).size<2)continue;
-    out.push({ses:k,tokens:keep.map(t=>t.id),first:keep[0].n});
-  }
-  return out.sort((a,b)=>a.first-b.first);
-}
-
 /* ---------- render ---------- */
-function sylCount(w,lang){
-  if(lang==='en'){let s=w.toLowerCase().replace(/[^a-z]/g,'');if(!s)return 0;s=s.replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/,'').replace(/^y/,'');const m=s.match(/[aeiouy]{1,2}/g);return Math.max(1,m?m.length:0)}
-  return(w.toLocaleLowerCase('tr').match(/[aeıioöuüâîû]/g)||[]).length;
-}
+function sylCount(w,lang){return R.sylCount(w,lang)}
+// Kafiye şeması: satır sonu kelimeleri 4 satır içinde 70+ puanla eşleşiyorsa aynı harf
 function lineMeta(P,lang){
-  const kf=lang==='en'?enKey:trKey,keys=[],cnt=new Map();
-  P.parts.forEach((p,li)=>{const ws=P.toks.filter(t=>t.line===li);const last=ws[ws.length-1];const k=last?kf(last.w):null;keys[li]=k;if(k)cnt.set(k,(cnt.get(k)||0)+1)});
-  const letters=new Map();let n=0;
+  const ends=P.parts.map((p,li)=>{const ws=P.toks.filter(t=>t.line===li);return ws.length?ws[ws.length-1]:null});
+  const L=[];let n=0;
+  for(let li=0;li<ends.length;li++){
+    const e=ends[li];if(!e)continue;
+    for(let k=li-1;k>=0&&k>=li-4&&L[li]==null;k--){const f=ends[k];if(f&&L[k]&&R.score(f.w,e.w,lang).score>=TH)L[li]=L[k]}
+    if(L[li]==null)for(let k=li+1;k<ends.length&&k<=li+4;k++){const f=ends[k];if(f&&R.score(e.w,f.w,lang).score>=TH){L[li]=String.fromCharCode(65+(n++%26));break}}
+  }
   return P.parts.map((p,li)=>{
     const ws=P.toks.filter(t=>t.line===li);if(!ws.length)return null;
-    const k=keys[li];let L='·';
-    if(k&&cnt.get(k)>1){if(!letters.has(k))letters.set(k,String.fromCharCode(65+(n++%26)));L=letters.get(k)}
-    return{L,syl:ws.reduce((a,t)=>a+sylCount(t.w,lang),0)};
+    return{L:L[li]||'·',syl:ws.reduce((a,t)=>a+sylCount(t.w,lang),0)};
   });
 }
 function paint(target,P,groups,lang){
@@ -454,7 +456,7 @@ function setFocus(g){
 function showAnalysis(P,groups,mode,lang){
   focus=null;
   paint($('#out'),P,groups,lang);
-  $('#legend').innerHTML=groups.map((g,gi)=>'<button class="chip" data-g="'+gi+'" style="--c:'+col(gi)+'" title="'+esc(g.aciklama||'')+'">'+esc(g.ses||'?')+' · '+g.tokens.length+'</button>').join('')||'<span class="note">Kafiye grubu bulunamadı.</span>';
+  $('#legend').innerHTML=groups.map((g,gi)=>'<button class="chip" data-g="'+gi+'" style="--c:'+col(gi)+'" title="'+esc(g.aciklama||'')+'">'+esc(g.ses||'?')+(g.type?' · '+esc(shortType(g.type))+(g.score?' '+g.score:''):'')+' · '+g.tokens.length+'</button>').join('')||'<span class="note">70 puanı geçen kafiye grubu bulunamadı.</span>';
   const words=P.toks.length,rh=groups.reduce((s,g)=>s+g.tokens.length,0);
   const perLine=new Map();groups.forEach(g=>g.tokens.forEach(id=>{const l=+id.split('.')[0];perLine.set(l,(perLine.get(l)||0)+1)}));
   let best=null;for(const[l,c]of perLine)if(!best||c>best[1])best=[l,c];
@@ -486,15 +488,48 @@ $('#file').addEventListener('change',e=>{
   r.readAsText(f);
 });
 const getLang=text=>{const v=$('#lang').value;return v==='auto'?detect(text):v};
+let lastQuick=false;
 function quick(){
   const text=lyr.value;$('#anmsg').textContent='';$('#sum').textContent='';
   const P=parse(text),lang=getLang(text);
   $('#outtitle').textContent=titleEl.value.trim()||'Kafiye haritası';
-  showAnalysis(P,localGroups(P,lang),'Hızlı renklendirme · '+(lang==='en'?'İngilizce':'Türkçe')+' · aynı renk = aynı ünlü sesleri. Bir renge dokun, o grubu öne çıkar.',lang);
+  lastQuick=true;
+  showAnalysis(P,localGroups(P,lang),'Kafiye motoru · '+(lang==='en'?'İngilizce, telaffuz ve vurguya göre':'Türkçe, hece ve ünlü iskeletine göre')+' · etikette tür ve ortalama puan var. Bir renge dokun, o grubu öne çıkar.',lang);
 }
 $('#quick').addEventListener('click',quick);
 $('#out').addEventListener('click',e=>{const s=e.target.closest('.r');if(s)setFocus(+s.dataset.g)});
 $('#legend').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c)setFocus(+c.dataset.g)});
+
+/* ---------- kafiye testi ---------- */
+function compare(){
+  const a=$('#ca').value.trim(),b=$('#cb').value.trim(),box=$('#cres');
+  if(!a||!b){box.textContent='İki kelimeyi de yaz.';return}
+  const sel=$('#lang').value,lang=sel!=='auto'?sel:(wordLang(a)==='en'||wordLang(b)==='en'?'en':'tr');
+  const r=R.score(a,b,lang),ok=r.score>=TH;
+  const ex=w=>{const x=R.explain(w,lang);return lang==='en'?esc(w)+': '+esc(x.ph||'?')+(x.oov?' (sözlükte yok, tahmin)':''):esc(w)+': '+x.syl.map(y=>esc(y.t)).join('·')+' ('+x.syl.map(y=>y.ak).join('-')+')'};
+  box.innerHTML='<div class="sc"><b>'+r.score+'</b><span>'+(ok?esc(shortType(r.type)):'Kafiye sayılmaz')+' · '+(lang==='en'?'İngilizce':'Türkçe')+'</span></div>'+
+    '<div class="bar"><i class="'+(ok?'ok':'')+'" style="width:'+r.score+'%"></i></div>'+
+    (r.detail?'<p class="ex">Neden: '+esc(r.detail)+'</p>':'')+
+    '<p class="ex">'+ex(a)+'</p><p class="ex">'+ex(b)+'</p>'+
+    (lang==='tr'?'<p class="ex">A = açık hece (ünlüyle biter), K = kapalı hece (ünsüzle biter).</p>':'<p class="ex">Sayılar vurguyu gösterir: 1 ana vurgu, 2 ikincil, 0 vurgusuz.</p>');
+}
+$('#cgo').addEventListener('click',compare);
+['#ca','#cb'].forEach(s=>$(s).addEventListener('keydown',e=>{if(e.key==='Enter')compare()}));
+
+/* ---------- sözlükler ---------- */
+(async()=>{
+  const m=$('#dictmsg');m.textContent='Sözlükler yükleniyor (İngilizce telaffuz sözlüğü ve Türkçe kelime listesi)…';
+  const get=async u=>{const r=await fetch(u);if(!r.ok)throw new Error(String(r.status));return r.text()};
+  try{
+    const[c,t,e]=await Promise.all([get('data/cmudict.txt'),get('data/tr-kelimeler.txt'),get('data/en-siklik.txt')]);
+    const n=R.loadCMU(c);R.loadList('tr',t);R.loadList('en',e);R.reset();dictReady=true;
+    m.textContent='Sözlükler hazır: '+n.toLocaleString('tr')+' İngilizce kelimenin telaffuzu, '+R.lists.tr.length.toLocaleString('tr')+' Türkçe kelime.';
+    if(lastQuick)quick();
+    try{drawDraft();drawBank();drawMatch();if($('#cres').innerHTML)compare()}catch(err){}
+  }catch(err){
+    m.textContent='Sözlükler yüklenemedi. İngilizce kelimeler için telaffuz tahmini kullanılıyor; "Sözlükten bul" çalışmaz.';
+  }
+})();
 
 /* ---------- Claude ---------- */
 let sample=null;
@@ -527,7 +562,8 @@ Sözlerin dili: ${lang==='en'?'İngilizce':'Türkçe'}.${titleEl.value.trim()?' 
 Aşağıda her satır "satırNo: kelimeNo=kelime" biçiminde. Bir kelimenin kimliği "satırNo.kelimeNo" (ör. "3.1").
 Kafiye gruplarını bul: satır sonu kafiyeleri, iç kafiyeler, çok heceli kafiyeler (çok kelimeli olabilir, her kelimeyi ayrı kimlikle ver), asonans (ünlü uyumu) ve yarım kafiyeler. Sese göre grupla, yazılışa göre değil. Kafiye taşımayan kelimeleri dahil etme. Her grupta en az 2 kelime olsun.
 SADECE şu JSON'u döndür, başka hiçbir şey yazma:
-{"groups":[{"ses":"kısa ses etiketi, ör. a-ı veya -ayt","aciklama":"Türkçe kısa açıklama","tokens":["0.3","1.5"]}],"ozet":"Türkçe 2-4 cümle: kafiye şeması, kullanılan teknikler, en güçlü bölüm"}
+{"groups":[{"ses":"kısa ses etiketi, ör. a-ı veya -ayt","tur":"Tam | Asonans | Yarım | Çok heceli","puan":85,"aciklama":"Türkçe kısa açıklama","tokens":["0.3","1.5"]}],"ozet":"Türkçe 2-4 cümle: kafiye şeması, kullanılan teknikler, en güçlü bölüm"}
+Kurallar: İngilizcede yazılışa değil telaffuza ve vurguya bak (through/rough kafiye değil, through/blue tam kafiye). Türkçede son iki hecenin ünlüleri aynı olmalı ve açık/kapalı hece ritmi uymalı (ezgi/deli kafiye değil). Her gruba 0-100 puan ver; 70 altındaki grupları hiç yazma.
 Grupları ilk geçtikleri sıraya göre diz.
 
 ${listing}`;
@@ -535,8 +571,9 @@ ${listing}`;
   try{
     const r=await sample(prompt,{...OPUS,onText:({text})=>{$('#anmsg').textContent='Opus sözleri inceliyor… ('+text.length+' karakter geldi)'}});
     const j=pickJSON(r.text);
-    const groups=(j.groups||[]).map(g=>({ses:String(g.ses||''),aciklama:String(g.aciklama||''),tokens:[...new Set((g.tokens||[]).map(String))].filter(id=>ids.has(id))})).filter(g=>g.tokens.length>=2);
+    const groups=(j.groups||[]).filter(g=>!(+g.puan<TH)).map(g=>({ses:String(g.ses||''),type:String(g.tur||''),score:Math.round(+g.puan)||0,aciklama:String(g.aciklama||''),tokens:[...new Set((g.tokens||[]).map(String))].filter(id=>ids.has(id))})).filter(g=>g.tokens.length>=2);
     $('#outtitle').textContent=titleEl.value.trim()||'Kafiye haritası';
+    lastQuick=false;
     showAnalysis(P,groups,'Opus derin analizi · iç ve çok heceli kafiyeler dahil. Bir renge dokun, o grubu öne çıkar.',lang);
     $('#sum').textContent=String(j.ozet||'');
     $('#anmsg').textContent=r.truncated?'Cevap uzun olduğu için kesildi, bazı gruplar eksik olabilir.':'';
@@ -603,7 +640,7 @@ async function write(task,needDraft=true){
 }
 $$('[data-act]').forEach(b=>b.addEventListener('click',()=>write(ACTS[b.dataset.act])));
 $('#wfind').addEventListener('click',()=>{const w=$('#word').value.trim();if(!w){$('#word').focus();return}write(`"${w}" kelimesine kafiyeler bul. Kelimenin dilinde ver. Gruplar: tam kafiye, çok heceli kafiye (2-3 kelimelik ifadeler dahil), yarım kafiye/asonans. Her grupta 6-10 öneri. Sonda bu kafiyelerden birini kullanan örnek bir rap satırı yaz.${draft.value.trim()?' Taslağın konusuna uyan önerileri başa koy.':''}`,false)});
-$('#word').addEventListener('keydown',e=>{if(e.key==='Enter')$('#wfind').click()});
+$('#word').addEventListener('keydown',e=>{if(e.key==='Enter')dictFind()});
 $('#asksend').addEventListener('click',()=>{const q=$('#ask').value.trim();if(!q){$('#ask').focus();return}write('Kullanıcının isteği: '+q,false)});
 $('#ask').addEventListener('keydown',e=>{if(e.key==='Enter')$('#asksend').click()});
 $('#wstop').addEventListener('click',()=>wctl?.abort());
@@ -625,8 +662,10 @@ let custom={};try{custom=JSON.parse(store.get('kf_bank','{}'))||{}}catch(e){cust
 const saveCustom=()=>store.set('kf_bank',JSON.stringify(custom));
 function bank(){const b={};for(const[k,v]of Object.entries(BASE_BANK))b[k]=[...v];for(const[k,v]of Object.entries(custom)){b[k]=[...new Set([...(b[k]||[]),...v])]}return b}
 let theme='Hepsi';
-const isEn=(w,t)=>t==='English'||(/^[a-z' ]+$/i.test(w)&&BASE_BANK.English.includes(w.toLowerCase()));
-const keyOf=(w,t)=>{const last=w.trim().split(/\s+/).pop();return isEn(w,t)?(enKey(last)&&'en:'+enKey(last)):trKey(last)};
+const EN_WORDS=new Set('beat flow punchline freestyle verse hook'.split(' '));
+const isEn=(w,t)=>t==='English'||EN_WORDS.has(w.toLowerCase())||(/^[a-z' ]+$/i.test(w)&&BASE_BANK.English.includes(w.toLowerCase()));
+const bLang=(w,t)=>isEn(w,t)?'en':'tr';
+const keyOf=(w,t)=>{const last=w.trim().split(/\s+/).pop(),l=bLang(w,t);const k=R.sig(last,l);return k&&l+':'+k};
 function wordBtn(w,c){const b=document.createElement('button');b.className='wb'+(c?'':' plain');if(c)b.style.setProperty('--c',c);b.dataset.w=w;b.textContent=w;return b}
 function drawThemes(){
   const ks=['Hepsi',...Object.keys(bank())];
@@ -639,12 +678,12 @@ function drawBank(){
   const box=$('#bank');box.innerHTML='';
   if(!items.length){box.innerHTML='<span class="note">Bu konuda kelime yok.</span>';return}
   if(!$('#bgroup').checked){const g=document.createElement('div');g.className='wg';items.forEach(([w])=>g.append(wordBtn(w)));box.append(g);return}
-  const by=new Map();items.forEach(([w,t])=>{const k=keyOf(w,t)||'–';if(!by.has(k))by.set(k,[]);by.get(k).push(w)});
+  const by=new Map(),labs=new Map();items.forEach(([w,t])=>{const k=keyOf(w,t)||'–';if(!by.has(k)){by.set(k,[]);labs.set(k,R.label(w.trim().split(/\s+/).pop(),bLang(w,t)))}by.get(k).push(w)});
   const gs=[...by].sort((a,b)=>b[1].length-a[1].length);
   const singles=[];let ci=0;
   gs.forEach(([k,ws])=>{
     if(ws.length<2){singles.push(...ws);return}
-    const g=document.createElement('div');g.className='wg';const lab=document.createElement('span');lab.className='k';lab.textContent=k.replace('en:','');g.append(lab);
+    const g=document.createElement('div');g.className='wg';const lab=document.createElement('span');lab.className='k';lab.textContent=labs.get(k)||'';g.append(lab);
     const c=col(ci++);ws.forEach(w=>g.append(wordBtn(w,c)));box.append(g);
   });
   if(singles.length){const g=document.createElement('div');g.className='wg';const lab=document.createElement('span');lab.className='k';lab.textContent='tek';g.append(lab);singles.forEach(w=>g.append(wordBtn(w)));box.append(g)}
@@ -664,14 +703,35 @@ $('#badd').addEventListener('click',()=>{const w=$('#bnew').value.trim();if(!w)r
 $('#bnew').addEventListener('keydown',e=>{if(e.key==='Enter')$('#badd').click()});
 function drawMatch(){
   const w=$('#word').value.trim(),box=$('#wmatch');box.innerHTML='';if(!w)return;
-  const kt=trKey(w.split(/\s+/).pop()),ke=enKey(w.split(/\s+/).pop());
-  const b=bank(),hits=new Set();
-  for(const[t,v]of Object.entries(b))v.forEach(x=>{if(x.toLocaleLowerCase('tr')===w.toLocaleLowerCase('tr'))return;const k=keyOf(x,t);if(k&&(k===kt||k==='en:'+ke))hits.add(x)});
-  const P=parse(draft.value);P.toks.forEach(t=>{if(t.w.length>2&&t.w.toLocaleLowerCase('tr')!==w.toLocaleLowerCase('tr')&&trKey(t.w)===kt)hits.add(t.w)});
-  if(!hits.size){box.innerHTML='<span class="note">Haznede bu sese uyan kelime yok; "Kafiye bul" ile Opus\'a sor.</span>';return}
+  const lang=wordLang(w),lw=w.toLocaleLowerCase('tr');
+  const b=bank(),hits=new Map();
+  const lastW=lw.split(/\s+/).pop();
+  const tryW=x=>{const lx=x.toLocaleLowerCase('tr');if(lx===lw||hits.has(lx)||lx.split(/\s+/).pop()===lastW)return;const r=R.score(w,x,lang);if(r.score>=TH&&r.type!=='Tekrar')hits.set(lx,[x,r])};
+  for(const[t,v]of Object.entries(b))v.forEach(x=>{if(bLang(x,t)===lang)tryW(x)});
+  const P=parse(draft.value);P.toks.forEach(t=>{if(t.w.length>2)tryW(t.w)});
+  if(!hits.size){box.innerHTML='<span class="note">Haznede ve taslağında bu sese uyan kelime yok. "Sözlükten bul" ile büyük listeye bak.</span>';return}
   const lab=document.createElement('span');lab.className='note';lab.style.margin='0';lab.textContent='Hazneden ve taslağından:';box.append(lab);
-  [...hits].slice(0,24).forEach(x=>box.append(wordBtn(x,COLS[0])));
+  [...hits.values()].sort((x,y)=>y[1].score-x[1].score).slice(0,24).forEach(([x,r])=>{const btn=wordBtn(x,COLS[0]);btn.title=shortType(r.type)+' · '+r.score+' puan';box.append(btn)});
 }
+// Sözlükten kafiye bul (yapay zeka gerekmez)
+function dictFind(){
+  const w=$('#word').value.trim(),out=$('#wdictout'),msg=$('#wdictmsg');out.innerHTML='';msg.textContent='';
+  if(!w){$('#word').focus();return}
+  const lang=wordLang(w);
+  if(!dictReady){msg.textContent='Sözlük hâlâ yükleniyor, birkaç saniye sonra tekrar dene.';return}
+  const res=R.find(w.split(/\s+/).pop(),lang,90);
+  if(!res.length){msg.textContent='"'+w+'" için 70 puanı geçen kafiye bulamadım. Opus\'a sorabilirsin.';return}
+  const by=new Map();res.forEach(r=>{const k=shortType(r.type);if(!by.has(k))by.set(k,[]);by.get(k).push(r)});
+  let ci=0;
+  for(const[k,arr]of by){
+    const g=document.createElement('div');g.className='wg';const lb=document.createElement('span');lb.className='k';lb.textContent=k;g.append(lb);
+    const c=col(ci++);arr.slice(0,30).forEach(r=>{const btn=wordBtn(r.w,c);btn.title=r.score+' puan';const sm=document.createElement('small');sm.textContent=r.score;btn.append(sm);g.append(btn)});
+    out.append(g);
+  }
+  msg.textContent=(lang==='en'?'İngilizce':'Türkçe')+' sözlükten '+res.length+' sonuç. Önce daha çok hecesi tutanlar, sonra puanı yüksek ve sık kullanılan kelimeler. Kelimeye dokununca taslağa eklenir.';
+}
+$('#wdict').addEventListener('click',dictFind);
+$('#wdictout').addEventListener('click',e=>{const b=e.target.closest('.wb');if(b)insertWord(b.dataset.w)});
 $('#word').addEventListener('input',drawMatch);
 drawThemes();drawBank();
 
@@ -860,9 +920,13 @@ function fsWords(){const b=bank(),th=$('#fsth').value;return th==='Hepsi'?Object
 function newWord(){
   if(!$('#fson').checked){$('#fword').textContent='♪';$('#fhints').innerHTML='';return}
   const all=fsWords();if(!all.length)return;
-  const[w,t]=all[Math.floor(Math.random()*all.length)],k=keyOf(w,t);
+  const[w,t]=all[Math.floor(Math.random()*all.length)],lang=bLang(w,t),last=w.trim().split(/\s+/).pop();
   $('#fword').textContent=w;
-  const h=all.filter(([x,tt])=>x!==w&&keyOf(x,tt)===k).sort(()=>Math.random()-.5).slice(0,4);
+  const ll=last.toLocaleLowerCase('tr'),wl=w.toLocaleLowerCase('tr');
+  const fresh=x=>{const xl=x.toLocaleLowerCase('tr'),xe=xl.split(/\s+/).pop();return xl!==wl&&!xl.includes(ll)&&!wl.includes(xe)};
+  let h=all.filter(([x,tt])=>fresh(x)&&bLang(x,tt)===lang&&R.score(last,x.trim().split(/\s+/).pop(),lang).score>=TH);
+  if(h.length<4&&dictReady)h=h.concat(R.find(last,lang,40).filter(r=>fresh(r.w)).slice(0,20).map(r=>[r.w,t]));
+  h=h.sort(()=>Math.random()-.5).slice(0,4);
   $('#fhints').innerHTML='';h.forEach(([x])=>{const sp=document.createElement('span');sp.textContent=x;$('#fhints').append(sp)});
 }
 function onBeat(beat,b){

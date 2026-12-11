@@ -2,24 +2,72 @@
 
 ## Kafiye Atölyesi
 
-Rap sözlerindeki kafiyeleri renklerle ayıran, kendi rapini yazmana yardım eden tek sayfalık bir web uygulaması. Türkçe ve İngilizce sözlerle çalışır.
+Türkçe ve İngilizce rap sözlerindeki kafiyeleri renklerle ayıran, puanlayan ve yazmana yardım eden tek sayfalık web uygulaması.
+
+## Kafiye motoru (`rhyme.js`)
+
+Motor iki ayrı modülden oluşur ve her eşleşmeye 0-100 arası puan ve bir tür etiketi verir. 70 puanın altındaki eşleşmeler gösterilmez.
+
+### Türkçe
+
+1. Heceleme: V-CV ünsüzden önce, VC-CV iki ünsüzün arasından, VCC-CV son ünsüzden önce bölünür.
+2. Ünlü iskeleti: son iki hecenin ünlüleri birebir aynı olmalı, değilse puan 0.
+3. Açık/kapalı hece ritmi: hece ünlüyle bitiyorsa A (açık), ünsüzle bitiyorsa K (kapalı). Son iki hecenin deseni uymazsa ağır puan kesilir (ezgi K-A / deli A-A elenir).
+4. Ünsüz yakınlığı: p-b, t-d, k-g-ğ, s-z-ş, m-n, l-r, ç-c, f-v aynı grupta sayılır ve bonus verir.
+5. Sondan üçüncü (ve dördüncü) ünlü de aynıysa çok heceli kafiye bonusu.
+
+Türler: Tam (90-100), Asonans + ritim (75-90), Asonans, ve üç ya da daha fazla ünlü tutuyorsa "çok heceli".
+
+### İngilizce
+
+Harf benzerliğine bakılmaz. CMU telaffuz sözlüğündeki fonemler (ARPAbet) ve vurgu (1 ana, 2 ikincil, 0 vurgusuz) kullanılır.
+
+- Kafiye bölümü son ana vurgulu ünlüden başlar. Vurgulu ünlüler farklıysa puan 0 (through / rough).
+- Tam (Perfect, 95-100): kafiye bölümü birebir aynı (through / blue).
+- Yarım (Slant, 75-90): ünlü aynı, son ünsüzler aynı sınıfta (patlamalı, sürtünmeli, genizsil, akıcı) ya da aynı yerde çıkıyor (coat / rope).
+- Çok heceli (Multisyllabic): vurgulu ünlüden geriye doğru birden fazla ünlü tutuyor, ifadeler birleştirilerek karşılaştırılır (hacky sack / cracker jack).
+- Akış: vurgu deseni uyuyorsa bonus, vurgu kayıyorsa puan kesilir.
+- Sözlükte olmayan kelimeler (argo, yeni kelimeler) için önce ekler denenir (vibin' -> vibe + ing), olmazsa kurallarla telaffuz tahmini yapılır.
+
+### Gruplama
+
+Yakın satırlardaki (3 satır içi) kelime çiftleri puanlanır. Satır sonundaki iki kelimelik ifadeler çok heceli kafiye için ayrıca karşılaştırılır. Gruplar ortalama bağlantıyla kurulur: iki grup, aralarındaki ortalama puan 76'yı geçerse aynı renge boyanır. Bu, zayıf bir zincirin her şeyi tek renge boyamasını engeller.
+
+## Testler
+
+```
+node test/rhyme.test.js
+```
+
+| Dil | Kelimeler | Beklenen |
+| --- | --- | --- |
+| TR | elimde / direk | Red |
+| TR | ezgi / deli | Red |
+| TR | yarış / atış / satış | Tam |
+| TR | elli / eski / bezdi | Asonans + ritim |
+| EN | through / rough | Red |
+| EN | through / blue | Perfect |
+| EN | coat / rope | Slant |
+| EN | hacky sack / cracker jack | Multisyllabic |
 
 ## Bölümler
 
-- **Kafiye analizi:** Sözleri yapıştır ya da .txt, .lrc, .srt dosyası yükle. Aynı sesle biten kelimeler aynı renge boyanır. Her satırın yanında kafiye şeması harfi (A, B…) ve hece sayısı görünür. "Opus ile derin analiz" iç ve çok heceli kafiyeleri de bulur.
-- **Kendi rapini yaz:** Birden çok taslak tutan defter, mikrofonla sesle yazma (Chrome veya Claude masaüstü uygulamasında), sözleri kaydetme ("Kayıtlı sözlerim"), canlı kafiye renklendirmesi, hece sayacı, sık tekrar uyarısı, Opus yazma yardımcısı (kafiye bulma, devam ettirme, kafiye güçlendirme, akış kontrolü, eş anlamlı ve argo).
-- **Sözlük haznesi:** Konulara göre kelimeler, sese göre gruplanmış. Opus ile yeni konu için kelime üretilebilir.
-- **Fikir kutusu:** Rastgele yazma görevi ya da Opus'tan şarkı fikirleri.
-- **Beat ve freestyle:** Tarayıcıda çalan boom bap, trap, drill ritimleri ve metronom; freestyle için ölçü başına rastgele kelime ve kafiye ipuçları.
-- **Şarkı botu:** Şarkılar hakkında bilgi veren ve benzer şarkı öneren sohbet botu.
+- **Kafiye analizi:** sözleri yapıştır ya da .txt/.lrc/.srt yükle. Kafiye motoru renklendirir, etikette tür ve ortalama puan görünür; sağda kafiye şeması harfi ve hece sayısı var. "Kafiye testi" ile iki kelimenin puanını ve nedenini görebilirsin. İstersen Opus ile derin analiz.
+- **Kendi rapini yaz:** birden çok taslak, canlı kafiye görünümü, "Sözlükten bul" (85 bin Türkçe, 39 bin İngilizce kelimeden puanlı kafiye listesi), Opus yazma koçu, sese göre gruplanmış kelime haznesi, fikir kutusu, söz kaydetme, mikrofonla yazma.
+- **Beat ve freestyle:** tarayıcıda çalan beat, rastgele kelime ve kafiyeli ipuçları.
+- **Şarkı botu:** şarkılar hakkında bilgi ve öneri veren Opus sohbeti.
 
 ## Notlar
 
-- Yapay zeka kısımları Claude artifact ortamındaki `sample` yeteneğini kullanır. Sayfa başka bir yerde açılırsa bu kısımlar kapalı kalır; hızlı renklendirme, hazne, fikir kutusu ve beat yine çalışır.
-- Uygulama şarkı sözlerini linkten çekmez; sözleri kullanıcı kendisi yapıştırır.
-- Taslaklar ve hazneye eklenen kelimeler tarayıcının kendi hafızasında (localStorage) tutulur. "Kayıtlı sözlerim" Claude ortamında hesabına bağlı özel bir alana, başka yerde tarayıcıya kaydedilir.
-- Yüklenen ses dosyası doğrudan yazıya çevrilmez; sesle yazma mikrofonla çalışır.
+- Uygulama gerçek şarkı sözü içermez; örnek satırlar özgündür.
+- Veri kaynakları ve lisansları `data/KAYNAKLAR.md` dosyasında.
 
 ## Çalıştırma
 
-`index.html` dosyasını tarayıcıda aç. Tek dosya, kurulum gerekmez.
+Dosyalar düz HTML ve JavaScript. Sözlük dosyaları `fetch` ile yüklendiği için bir web sunucusundan açılmalı, örneğin:
+
+```
+python3 -m http.server
+```
+
+Opus yardımcıları, kayıt ve mikrofon özellikleri Claude içinde yayınlanmış hâliyle çalışır.
